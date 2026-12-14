@@ -28,36 +28,45 @@ def write_analysis(filename, analysis):
         return [f"- {value}" for value in values] if values else ["- לא נמצאו"]
 
     lines = [
+        "=" * 48,
+        "סיכום קורות חיים",
+        "=" * 48,
         f"מסמך מקור: {filename}",
         f"מספר מילים: {analysis['word_count']}",
         "",
-        "שורות ראשונות/שם אפשרי:",
+        "פרטי קשר",
+        "-" * 48,
+        "שם אפשרי:",
         *[f"- {value}" for value in analysis["possible_names"]],
         "",
-        "כתובות דוא\"ל:",
+        "דוא\"ל:",
         *list_lines("emails"),
         "",
-        "מספרי טלפון:",
+        "טלפון:",
         *list_lines("phones"),
         "",
         "קישורים:",
         *list_lines("urls"),
         "",
-        "מיומנויות מזוהות:",
+        "מיומנויות:",
         *list_lines("skills"),
         "",
-        "שפות מזוהות:",
+        "שפות:",
         *list_lines("languages"),
         "",
         "השכלה:",
         *list_lines("education"),
         "",
-        "שורות ניסיון/תעסוקה:",
+        "ניסיון:",
         *list_lines("experience"),
         "",
-        "תוכן מלא:",
-        analysis["full_text"],
+        "",
+        "תוכן לפי פסקאות מקוריות",
+        "=" * 48,
     ]
+    for section in analysis["sections"]:
+        lines.extend(["", section["name"], "-" * len(section["name"])])
+        lines.extend(section["lines"])
     output_path = OUTPUT_DIR / f"{Path(filename).stem}_analysis.txt"
     output_path.write_text("\n".join(lines), encoding="utf-8")
     return output_path

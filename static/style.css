@@ -69,3 +69,20 @@ dt {
 dd {
     margin: 0;
 }
+
+.resume-section {
+    margin-top: 20px;
+    padding: 16px;
+    border-right: 3px solid #2563eb;
+    background: #f8fafc;
+}
+
+.resume-section h3 {
+    margin-top: 0;
+}
+
+.resume-section p {
+    margin: 6px 0;
+    line-height: 1.55;
+    white-space: pre-wrap;
+}

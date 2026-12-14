@@ -38,6 +38,16 @@ def find_phones(text):
         digits = re.sub(r"\D", "", candidate)
         if 9 <= len(digits) <= 12:
             phones.append(candidate.strip())
+
+    # Some Hebrew PDFs reverse or separate the Israeli mobile number.
+    prefixes = re.findall(r"(?<!\d)(0?5\d)(?!\d)", text)
+    seven_digit_numbers = re.findall(r"(?<!\d)(\d{7})(?!\d)", text)
+    contact_window = "\n".join(text.splitlines()[:12])
+    for prefix in prefixes:
+        for suffix in seven_digit_numbers:
+            distance = abs(contact_window.find(prefix) - contact_window.find(suffix))
+            if distance <= 100:
+                phones.append(f"{prefix}-{suffix}")
     return unique(phones)
 
 
@@ -75,6 +85,59 @@ def find_experience(text):
     return unique([line for line in lines if experience.search(line)])[:10]
 
 
+SECTION_NAMES = (
+    ("פרופיל", ("profile", "פרופיל")),
+    ("השכלה", ("education", "השכלה")),
+    ("ניסיון מקצועי", ("professional experience", "ניסיון מקצועי")),
+    ("טכנולוגיות ויכולות", ("technologies", "טכנולוגיות")),
+    ("פרויקטים אישיים", ("personal projects", "פרויקטים אישיים")),
+)
+
+
+def split_resume_sections(text):
+    sections = []
+    current_name = "מידע ראשוני"
+    current_lines = []
+
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            if current_lines:
+                current_lines.append("")
+            continue
+
+        matched_name = None
+        normalized = line.lower().rstrip(":")
+        for name, keywords in SECTION_NAMES:
+            if any(normalized == keyword or normalized.startswith(keyword) for keyword in keywords):
+                matched_name = name
+                break
+
+        if matched_name:
+            if current_lines:
+                sections.append({"name": current_name, "lines": clean_section_lines(current_lines)})
+            current_name = matched_name
+            continue
+
+        current_lines.append(line)
+
+    if current_lines:
+        sections.append({"name": current_name, "lines": clean_section_lines(current_lines)})
+    return sections
+
+
+def clean_section_lines(lines):
+    cleaned = []
+    for line in lines:
+        if line == "" and cleaned and cleaned[-1] != "":
+            cleaned.append("")
+        elif line:
+            cleaned.append(line)
+    while cleaned and cleaned[-1] == "":
+        cleaned.pop()
+    return cleaned
+
+
 def analyze_resume(text, extracted_links=None):
     clean_lines = [line.strip() for line in text.splitlines() if line.strip()]
     return {
@@ -86,6 +149,7 @@ def analyze_resume(text, extracted_links=None):
         "languages": [language for language in LANGUAGES if re.search(rf"(?<![A-Za-z]){re.escape(language)}(?![A-Za-z])", text, re.I)],
         "education": find_education(text),
         "experience": find_experience(text),
+        "sections": split_resume_sections(text),
         "word_count": len(re.findall(r"\b[\w@.-]+\b", text, re.UNICODE)),
         "full_text": text.strip(),
     }

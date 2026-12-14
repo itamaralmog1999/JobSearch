@@ -49,6 +49,16 @@
                     <dt>ניסיון/תעסוקה</dt>
                     <dd>{{ analysis.experience | join(" | ") or "לא נמצא" }}</dd>
                 </dl>
+                {% for section in analysis.sections %}
+                    <section class="resume-section">
+                        <h3>{{ section.name }}</h3>
+                        {% for line in section.lines %}
+                            {% if line %}
+                                <p>{{ line }}</p>
+                            {% endif %}
+                        {% endfor %}
+                    </section>
+                {% endfor %}
                 <a class="download" href="{{ url_for('download', filename=output_filename) }}">
                     הורד את כל המידע לקובץ טקסט
                 </a>

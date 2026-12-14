@@ -38,3 +38,26 @@ def test_hyperlink_targets_are_preserved():
     links = find_links(text, ["https://www.linkedin.com/in/itamaralmog"])
     assert "https://www.linkedin.com/in/itamaralmog" in links
     assert "https://linkedin.com" in find_links("linkedin.com")
+
+
+def test_hebrew_pdf_reordered_phone_parts_are_combined():
+    text = "linkedin.com4071159 | mail@example.com | -058"
+    assert "058-4071159" in find_phones(text)
+
+
+def test_resume_sections_are_preserved():
+    text = """
+    Profile:
+    Software engineer.
+
+    Education:
+    B.Sc. Computer Science.
+
+    Professional Experience:
+    Software Developer at Company.
+    """
+    analysis = analyze_resume(text)
+    names = [section["name"] for section in analysis["sections"]]
+    assert "פרופיל" in names
+    assert "השכלה" in names
+    assert "ניסיון מקצועי" in names

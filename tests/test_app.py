@@ -87,9 +87,17 @@ def test_language_specific_analysis_labels_and_sections():
 
 def test_template_direction_matches_resume_language():
     with app.test_client() as client:
-        response = client.get("/")
+        response = client.get("/scanner")
         assert 'lang="he"' in response.text
         assert 'dir="rtl"' in response.text
+
+
+def test_home_page_links_to_scanner_and_skills():
+    with app.test_client() as client:
+        response = client.get("/")
+        assert response.status_code == 200
+        assert "/scanner" in response.text
+        assert "כישורים" in response.text
 
 
 def test_technical_soft_skill_dates_and_name_extraction():

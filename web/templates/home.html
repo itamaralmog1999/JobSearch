@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>JobSearch - דף הבית</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container home-container">
+        <nav class="top-nav" aria-label="ניווט ראשי">
+            <a class="brand" href="{{ url_for('home') }}">JobSearch</a>
+            <a href="{{ url_for('scanner') }}">סורק קורות חיים</a>
+        </nav>
+
+        <header class="hero">
+            <p class="eyebrow">הצעד הבא בחיפוש עבודה</p>
+            <h1>המיקום למיומנויות, קורות חיים ומשרות.</h1>
+            <p>
+                סרקו קורות חיים בעברית או באנגלית, ובחנו אילו מיומנויות
+                נתמכות בראיות מפורשות מתוך המסמך.
+            </p>
+            <a class="primary-button" href="{{ url_for('scanner') }}">פתח את סורק קורות החיים</a>
+        </header>
+
+        <section class="home-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">מהניסיון שלכם</p>
+                    <h2>כישורים לפי שפת הקורות חיים</h2>
+                </div>
+            </div>
+
+            {% if skill_groups.he or skill_groups.en %}
+                <div class="language-grid">
+                    {% for language, group in [('he', skill_groups.he), ('en', skill_groups.en)] %}
+                        {% if group %}
+                            <article class="language-card" dir="{{ 'rtl' if language == 'he' else 'ltr' }}">
+                                <div class="language-card-heading">
+                                    <h3>{{ "קורות חיים בעברית" if language == 'he' else "English Resume" }}</h3>
+                                    <span>{{ group.resume.source_filename }}</span>
+                                </div>
+
+                                <h4>{{ "מיומנויות טכניות" if language == 'he' else "Technical Skills" }}</h4>
+                                <div class="skill-chips">
+                                    {% for skill in group.technical %}
+                                        <span class="skill-chip {{ skill.status }}">{{ skill.name }}</span>
+                                    {% else %}
+                                        <span class="empty-value">
+                                            {{ "לא נמצאו מיומנויות" if language == 'he' else "No skills found" }}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+
+                                <h4>{{ "מיומנויות רכות" if language == 'he' else "Soft Skills" }}</h4>
+                                <div class="skill-chips">
+                                    {% for skill in group.soft %}
+                                        <span class="skill-chip {{ skill.status }}">{{ skill.name }}</span>
+                                    {% else %}
+                                        <span class="empty-value">
+                                            {{ "לא נמצאו מיומנויות" if language == 'he' else "No skills found" }}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            </article>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h3>עדיין אין סריקות שמורות</h3>
+                    <p>העלו קורות חיים לראשונה כדי לראות כאן את הכישורים והראיות.</p>
+                    <a class="secondary-button" href="{{ url_for('scanner') }}">העלה קורות חיים</a>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

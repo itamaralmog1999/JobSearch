@@ -11,6 +11,9 @@ import jobsearch.models.models_resume
 import jobsearch.models.models_jobs
 import jobsearch.models.models_skills
 from jobsearch.services.database_service import get_local_owner, persist_resume_analysis
+from jobsearch.database import db
+from jobsearch.models.models_resume import Resume
+from jobsearch.models.models_skills import ResumeSkill, Skill, SkillEvidence
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -116,8 +119,58 @@ def write_analysis(filename, analysis):
     return output_path
 
 
-@app.route("/", methods=["GET", "POST"])
-def index():
+def get_recent_skill_groups():
+    owner = get_local_owner()
+    grouped = {"he": None, "en": None}
+
+    for language in grouped:
+        resume = (
+            Resume.query.filter_by(owner_id=owner.id, language=language)
+            .filter(Resume.deleted_at.is_(None))
+            .order_by(Resume.updated_at.desc())
+            .first()
+        )
+        if not resume or not resume.versions:
+            continue
+
+        version = next((item for item in resume.versions if item.is_active), resume.versions[0])
+        skill_rows = (
+            db.session.query(Skill, ResumeSkill, SkillEvidence)
+            .join(ResumeSkill, ResumeSkill.skill_id == Skill.id)
+            .outerjoin(SkillEvidence, SkillEvidence.resume_skill_id == ResumeSkill.id)
+            .filter(ResumeSkill.resume_version_id == version.id)
+            .order_by(Skill.category.desc(), Skill.name.asc())
+            .all()
+        )
+
+        skills = []
+        seen = set()
+        for skill, resume_skill, evidence in skill_rows:
+            if skill.normalized_name in seen:
+                continue
+            seen.add(skill.normalized_name)
+            skills.append({
+                "name": skill.name,
+                "category": skill.category,
+                "status": resume_skill.evidence_status,
+            })
+
+        grouped[language] = {
+            "resume": resume,
+            "technical": [item for item in skills if item["category"] == "technical"],
+            "soft": [item for item in skills if item["category"] == "soft"],
+        }
+    return grouped
+
+
+@app.route("/")
+def home():
+    skill_groups = get_recent_skill_groups()
+    return render_template("home.html", skill_groups=skill_groups)
+
+
+@app.route("/scanner", methods=["GET", "POST"])
+def scanner():
     analysis = None
     error = None
     output_filename = None
@@ -159,7 +212,7 @@ def index():
                 )
 
     return render_template(
-        "index.html",
+        "scanner.html",
         analysis=analysis,
         error=error,
         output_filename=output_filename,

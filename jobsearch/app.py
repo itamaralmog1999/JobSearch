@@ -14,6 +14,12 @@ from jobsearch.services.database_service import get_local_owner, persist_resume_
 from jobsearch.database import db
 from jobsearch.models.models_resume import Resume
 from jobsearch.models.models_skills import ResumeSkill, Skill, SkillEvidence
+from jobsearch.models.models_resume import ResumeSection, ResumeVersion
+from jobsearch.resume.resume_builder import (
+    build_tailored_content,
+    get_available_skills,
+    save_tailored_resume,
+)
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -217,6 +223,94 @@ def scanner():
         error=error,
         output_filename=output_filename,
         duplicate=duplicate,
+    )
+
+
+@app.route("/builder", methods=["GET", "POST"])
+def resume_builder():
+    owner = get_local_owner()
+    language = request.values.get("language", "he")
+    if language not in {"he", "en"}:
+        language = "he"
+
+    resume, version, skills = get_available_skills(owner, language)
+    selected_names = request.values.getlist("skills")
+    job_title = request.values.get("job_title", "").strip()
+    job_description = request.values.get("job_description", "").strip()
+    tailored_content = None
+    output_filename = None
+    error = None
+
+    if not resume:
+        error = (
+            "No matching resume was found. Upload an English or Hebrew CV first."
+            if language == "en"
+            else "לא נמצאו קורות חיים בשפה זו. העלו קובץ בעברית או באנגלית תחילה."
+        )
+    elif request.method == "POST":
+        if not selected_names:
+            error = (
+                "Select at least one skill."
+                if language == "en"
+                else "בחרו לפחות מיומנות אחת."
+            )
+        else:
+            tailored_content = build_tailored_content(
+                resume,
+                version,
+                skills,
+                selected_names,
+                job_title,
+                job_description,
+            )
+            output_path = save_tailored_resume(owner, language, tailored_content)
+            output_filename = output_path.name
+
+            tailored_version = ResumeVersion(
+                resume_id=resume.id,
+                label=f"Tailored: {job_title}" if language == "en" else f"מותאם: {job_title}",
+                language=language,
+                content_json={
+                    "job_title": job_title,
+                    "job_description": job_description,
+                    "selected_skills": selected_names,
+                    "tailored_content": tailored_content,
+                },
+                is_original=False,
+                is_active=True,
+                exported_path=str(output_path),
+            )
+            db.session.add(tailored_version)
+            db.session.flush()
+
+            for index, section_name in enumerate(
+                ["Selected Skills", "Evidence", "Source Sections"]
+                if language == "en"
+                else ["מיומנויות נבחרות", "ראיות", "סעיפי מקור"]
+            ):
+                db.session.add(ResumeSection(
+                    version_id=tailored_version.id,
+                    section_type=section_name,
+                    title=section_name,
+                    content_json=(
+                        selected_names if index == 0
+                        else tailored_content.splitlines()
+                    ),
+                    sort_order=index,
+                ))
+            db.session.commit()
+
+    return render_template(
+        "builder.html",
+        language=language,
+        resume=resume,
+        skills=skills,
+        selected_names=selected_names,
+        job_title=job_title,
+        job_description=job_description,
+        tailored_content=tailored_content,
+        output_filename=output_filename,
+        error=error,
     )
 
 

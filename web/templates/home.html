@@ -11,6 +11,7 @@
         <nav class="top-nav" aria-label="ניווט ראשי">
             <a class="brand" href="{{ url_for('home') }}">JobSearch</a>
             <a href="{{ url_for('scanner') }}">סורק קורות חיים</a>
+            <a href="{{ url_for('resume_builder') }}">בונה קורות חיים</a>
         </nav>
 
         <header class="hero">
@@ -44,7 +45,9 @@
                                 <h4>{{ "מיומנויות טכניות" if language == 'he' else "Technical Skills" }}</h4>
                                 <div class="skill-chips">
                                     {% for skill in group.technical %}
-                                        <span class="skill-chip {{ skill.status }}">{{ skill.name }}</span>
+                                        <a class="skill-chip {{ skill.status }}" href="{{ url_for('resume_builder', language=language, skills=skill.name) }}">
+                                            {{ skill.name }}
+                                        </a>
                                     {% else %}
                                         <span class="empty-value">
                                             {{ "לא נמצאו מיומנויות" if language == 'he' else "No skills found" }}
@@ -55,7 +58,9 @@
                                 <h4>{{ "מיומנויות רכות" if language == 'he' else "Soft Skills" }}</h4>
                                 <div class="skill-chips">
                                     {% for skill in group.soft %}
-                                        <span class="skill-chip {{ skill.status }}">{{ skill.name }}</span>
+                                        <a class="skill-chip {{ skill.status }}" href="{{ url_for('resume_builder', language=language, skills=skill.name) }}">
+                                            {{ skill.name }}
+                                        </a>
                                     {% else %}
                                         <span class="empty-value">
                                             {{ "לא נמצאו מיומנויות" if language == 'he' else "No skills found" }}

@@ -11,6 +11,7 @@
         <nav class="top-nav" aria-label="ניווט ראשי">
             <a class="brand" href="{{ url_for('home') }}">JobSearch</a>
             <a href="{{ url_for('scanner') }}">סורק קורות חיים</a>
+            <a href="{{ url_for('resume_builder') }}">בונה קורות חיים</a>
         </nav>
         <h1>סורק קורות חיים</h1>
         <p>העלה קורות חיים בעברית או באנגלית לקבלת ניתוח ראשוני.</p>
@@ -108,6 +109,9 @@
                         {% endfor %}
                     </section>
                 {% endfor %}
+                <a class="secondary-button" href="{{ url_for('resume_builder', language=analysis.language) }}">
+                    {{ "צור קורות חיים מותאמים" if analysis.language == "he" else "Build a tailored resume" }}
+                </a>
                 <a class="download" href="{{ url_for('download', filename=output_filename) }}">
                     הורד את כל המידע לקובץ טקסט
                 </a>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="{{ 'he' if language == 'he' else 'en' }}" dir="{{ 'rtl' if language == 'he' else 'ltr' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ "בונה קורות חיים" if language == "he" else "Resume Builder" }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container builder-container">
+        <nav class="top-nav" aria-label="ניווט ראשי">
+            <a class="brand" href="{{ url_for('home') }}">JobSearch</a>
+            <a href="{{ url_for('scanner') }}">{{ "סורק" if language == "he" else "Scanner" }}</a>
+            <a href="{{ url_for('resume_builder') }}">{{ "בונה קורות חיים" if language == "he" else "Resume Builder" }}</a>
+        </nav>
+
+        <header class="builder-header">
+            <p class="eyebrow">{{ "גרסה מותאמת למשרה" if language == "he" else "Job-tailored version" }}</p>
+            <h1>{{ "בנה קורות חיים מכישורים מוכחים" if language == "he" else "Build a resume from proven skills" }}</h1>
+        </header>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        {% if resume %}
+            <form method="post" class="builder-layout">
+                <input type="hidden" name="language" value="{{ language }}">
+
+                <section class="builder-panel">
+                    <h2>{{ "פרטי המשרה" if language == "he" else "Job Details" }}</h2>
+                    <label for="job-title">{{ "שם התפקיד" if language == "he" else "Job title" }}</label>
+                    <input id="job-title" name="job_title" value="{{ job_title }}" placeholder="{{ "מפתח תוכנה" if language == "he" else "Software Engineer" }}">
+
+                    <label for="job-description">{{ "תיאור המשרה" if language == "he" else "Job description" }}</label>
+                    <textarea id="job-description" name="job_description" rows="8" placeholder="{{ "הדביקו כאן את דרישות המשרה" if language == "he" else "Paste the job requirements here" }}">{{ job_description }}</textarea>
+
+                    <h2>{{ "בחרו מיומנויות" if language == "he" else "Select Skills" }}</h2>
+                    <div class="builder-skills">
+                        {% for skill in skills %}
+                            <label class="builder-skill {{ skill.status }}">
+                                <input type="checkbox" name="skills" value="{{ skill.name }}" {% if skill.name in selected_names %}checked{% endif %}>
+                                <span>
+                                    <strong>{{ skill.name }}</strong>
+                                    <small>{{ skill.category }} · {{ skill.status }}</small>
+                                </span>
+                            </label>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="primary-button">
+                        {{ "צור גרסה מותאמת" if language == "he" else "Create Tailored Resume" }}
+                    </button>
+                </section>
+
+                <section class="builder-preview">
+                    <h2>{{ "תצוגה מקדימה" if language == "he" else "Preview" }}</h2>
+                    {% if tailored_content %}
+                        <pre>{{ tailored_content }}</pre>
+                        <a class="download" href="{{ url_for('download', filename=output_filename) }}">
+                            {{ "הורד קובץ" if language == "he" else "Download File" }}
+                        </a>
+                    {% else %}
+                        <div class="empty-state">
+                            {{ "בחרו מיומנויות ותארו את המשרה לקבלת תצוגה מקדימה." if language == "he" else "Select skills and describe the job to see a preview." }}
+                        </div>
+                    {% endif %}
+                </section>
+            </form>
+        {% else %}
+            <div class="empty-state">
+                <a class="secondary-button" href="{{ url_for('scanner') }}">
+                    {{ "עבורו לסורק והעלו קורות חיים" if language == "he" else "Go to the scanner and upload a resume" }}
+                </a>
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>

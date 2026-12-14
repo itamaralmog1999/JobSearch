@@ -100,6 +100,16 @@ def test_home_page_links_to_scanner_and_skills():
         assert "כישורים" in response.text
 
 
+def test_builder_route_and_language():
+    with app.test_client() as client:
+        english = client.get("/builder?language=en")
+        hebrew = client.get("/builder?language=he")
+        assert english.status_code == 200
+        assert hebrew.status_code == 200
+        assert "Resume Builder" in english.text
+        assert "בונה קורות חיים" in hebrew.text
+
+
 def test_technical_soft_skill_dates_and_name_extraction():
     text = """
     Itamar Almog

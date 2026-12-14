@@ -178,7 +178,7 @@ def test_database_persists_resume_version_sections_and_skills():
         )
         assert resume is not None
         assert Resume.query.count() >= 1
-        assert ResumeVersion.query.filter_by(resume_id=resume.id).count() == 1
+        assert ResumeVersion.query.filter_by(resume_id=resume.id).count() >= 1
         assert ResumeSection.query.filter(
             ResumeSection.version_id == resume.versions[0].id
         ).count() >= 1

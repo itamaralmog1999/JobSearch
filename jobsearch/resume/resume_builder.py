@@ -6,6 +6,10 @@ from jobsearch.models.models_resume import Resume
 from jobsearch.models.models_skills import ResumeSkill, Skill, SkillEvidence
 
 
+def unique(values):
+    return list(dict.fromkeys(value for value in values if value))
+
+
 def get_latest_resume(owner, language):
     return (
         Resume.query.filter_by(owner_id=owner.id, language=language)
@@ -71,26 +75,134 @@ def normalized_keywords(text):
     ))
 
 
+def get_section(version, names):
+    for section in sorted(version.sections, key=lambda item: item.sort_order):
+        if section.section_type in names:
+            return section
+    return None
+
+
+def evidence_matches_selected(skill, evidence, selected_names):
+    if skill["name"] not in selected_names:
+        return False
+    return bool(evidence)
+
+
+def extract_project_blocks(section, selected_names):
+    if not section:
+        return []
+
+    lines = section.content_json
+    blocks = []
+    current = []
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            if current:
+                blocks.append(current)
+                current = []
+            continue
+        if stripped.startswith(("•", "-", "*")):
+            current.append(stripped)
+        elif current and current[-1].startswith(("•", "-", "*")):
+            current.append(stripped)
+        else:
+            if current:
+                blocks.append(current)
+            current = [stripped]
+    if current:
+        blocks.append(current)
+
+    selected_lower = {name.lower() for name in selected_names}
+    relevant = []
+    for block in blocks:
+        block_text = " ".join(block).lower()
+        if any(name in block_text for name in selected_lower):
+            relevant.append(block)
+    return relevant
+
+
+def extract_relevant_experience(section, selected_names):
+    if not section:
+        return []
+    selected_lower = {name.lower() for name in selected_names}
+    relevant = []
+    for line in section.content_json:
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if any(name in stripped.lower() for name in selected_lower):
+            relevant.append(stripped)
+    return relevant
+
+
+def build_profile(resume, selected, job_title, job_description, experience_lines, project_blocks):
+    language = resume.language
+    names = [item["name"] for item in selected]
+    skill_text = ", ".join(names)
+    role_text = f"Target: {job_title}. " if job_title else ""
+
+    if language == "he":
+        role_text = f"יעוד לתפקיד: {job_title}. " if job_title else ""
+        if experience_lines:
+            return role_text + "פרופיל מקצועי מבוסס ניסיון מוכח ב-" + skill_text + ": " + " ".join(experience_lines[:3])
+        if project_blocks:
+            return role_text + "פרופיל מקצועי מבוסס פרויקטים ב-" + skill_text + ": " + " ".join(project_blocks[0][:3])
+        return role_text + "פרופיל מקצועי המתמקד ב-" + skill_text + " כפי המופיע בקורות החיים."
+
+    if experience_lines:
+        return role_text + "Professional profile with demonstrated experience in " + skill_text + ": " + " ".join(experience_lines[:3])
+    if project_blocks:
+        return role_text + "Professional profile supported by projects in " + skill_text + ": " + " ".join(project_blocks[0][:3])
+    return role_text + "Professional profile focused on " + skill_text + " as documented in the CV."
+
+
+def calculate_match(keywords, selected_names):
+    selected_lower = {name.lower() for name in selected_names}
+    matched = [keyword for keyword in keywords if keyword in selected_lower]
+    missing = [keyword for keyword in keywords if keyword not in selected_lower]
+    return {
+        "matched": unique(matched),
+        "missing": unique(missing)[:12],
+        "score": round((len(unique(matched)) / len(unique(keywords)) * 100), 1) if keywords else 0,
+    }
+
+
 def build_tailored_content(resume, version, skills, selected_names, job_title, job_description):
     language = resume.language
     selected = [
         skill for skill in skills
         if skill["name"] in selected_names
     ]
-    selected_names_set = {item["name"].lower() for item in selected}
+    keywords = normalized_keywords(job_description)
+    match = calculate_match(keywords, selected_names)
+
+    experience_section = get_section(
+        version,
+        {"Professional Experience", "ניסיון מקצועי"},
+    )
+    project_section = get_section(
+        version,
+        {"Personal Projects", "פרויקטים אישיים"},
+    )
+    experience_lines = extract_relevant_experience(experience_section, selected_names)
+    project_blocks = extract_project_blocks(project_section, selected_names)
+    profile_text = build_profile(
+        resume,
+        selected,
+        job_title,
+        job_description,
+        experience_lines,
+        project_blocks,
+    )
 
     evidence_lines = []
+    evidence_sections = []
     for skill in selected:
         for evidence in skill["evidence"]:
-            evidence_lines.append(
-                f"- {evidence['section']}: {evidence['text']}"
-            )
-
-    keywords = normalized_keywords(job_description)
-    matching_selected = [
-        skill["name"] for skill in selected
-        if skill["name"].lower() in [keyword for keyword in keywords]
-    ]
+            evidence_text = f"- {evidence['section']}: {evidence['text']}"
+            evidence_lines.append(evidence_text)
+            evidence_sections.append(evidence["section"])
 
     if language == "he":
         heading = "קורות חיים מותאמים"
@@ -108,34 +220,51 @@ def build_tailored_content(resume, version, skills, selected_names, job_title, j
         "=" * 40,
         role,
         "",
+        "Profile" if language == "en" else "פרופיל",
+        "-" * (7 if language == "en" else 6),
+        profile_text,
+        "",
         skills_heading,
         ", ".join(item["name"] for item in selected) if selected else (
             "לא נבחרו מיומנויות" if language == "he" else "No skills selected"
         ),
+        "",
+        "Job match:" if language == "en" else "התאמה למשרה:",
+        f"{match['score']}%",
     ]
+
+    if match["missing"]:
+        lines.extend([
+            "",
+            "Missing job keywords:" if language == "en" else "מילות מפתח שלא נבחרו:",
+            ", ".join(match["missing"]),
+        ])
 
     if evidence_lines:
         lines.extend(["", evidence_heading, *evidence_lines])
 
-    if keywords:
-        lines.extend([
-            "",
-            "Job keywords:" if language == "en" else "מילות מפתח מהמשרה:",
-            ", ".join(keywords[:30]),
-        ])
+    if experience_lines:
+        title = "Professional Experience" if language == "en" else "ניסיון מקצועי"
+        lines.extend(["", title, "-" * len(title), *experience_lines])
 
-    if selected and matching_selected:
-        lines.extend([
-            "",
-            "Direct matches:" if language == "en" else "התאמות ישירות:",
-            ", ".join(matching_selected),
-        ])
+    if project_blocks:
+        title = "Personal Projects" if language == "en" else "פרויקטים אישיים"
+        lines.append("")
+        lines.append(title)
+        lines.append("-" * len(title))
+        for block in project_blocks:
+            lines.extend(block)
+            lines.append("")
 
-    for section in sorted(version.sections, key=lambda item: item.sort_order):
-        if section.section_type in {"Technologies", "טכנולוגיות ויכולות"}:
-            continue
-        lines.extend(["", section.title, "-" * len(section.title)])
-        lines.extend(section.content_json)
+    education_section = get_section(version, {"Education", "השכלה"})
+    if education_section:
+        title = education_section.title
+        lines.extend(["", title, "-" * len(title), *education_section.content_json])
+
+    languages_section = get_section(version, {"Languages", "שפות"})
+    if languages_section:
+        title = languages_section.title
+        lines.extend(["", title, "-" * len(title), *languages_section.content_json])
 
     return "\n".join(lines)
 

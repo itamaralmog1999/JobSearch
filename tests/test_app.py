@@ -6,6 +6,13 @@ from jobsearch.database import db
 from jobsearch.models.models_resume import Resume, ResumeVersion, ResumeSection
 from jobsearch.models.models_skills import Skill, ResumeSkill, SkillEvidence
 from jobsearch.services.database_service import persist_resume_analysis
+from types import SimpleNamespace
+from jobsearch.resume.resume_builder import (
+    build_profile,
+    build_tailored_content,
+    calculate_match,
+    extract_project_blocks,
+)
 
 
 def test_allowed_file_accepts_supported_extensions():
@@ -192,3 +199,38 @@ def test_resume_api_returns_persisted_resume():
         response = client.get("/api/resumes")
         assert response.status_code == 200
         assert isinstance(response.get_json(), list)
+
+
+def test_tailored_profile_uses_selected_skills_and_real_evidence():
+    resume = SimpleNamespace(language="en")
+    selected = [{"name": "Python"}]
+    experience = ["Developed a Python automation pipeline, achieving 80% automation."]
+    profile = build_profile(
+        resume,
+        selected,
+        "Backend Engineer",
+        "Python FastAPI SQL",
+        experience,
+        [],
+    )
+    assert "Python" in profile
+    assert "80% automation" in profile
+
+
+def test_project_blocks_only_include_selected_project_technology():
+    section = SimpleNamespace(content_json=[
+        "OrgChart System | C++, Linux",
+        "• Built a custom chart structure.",
+        "Basketball League | Python, SQL",
+        "• Built a sports league simulator.",
+    ])
+    blocks = extract_project_blocks(section, ["Python"])
+    assert len(blocks) == 1
+    assert "Basketball League" in " ".join(blocks[0])
+
+
+def test_job_match_score_is_calculated_from_selected_skills():
+    match = calculate_match(["python", "fastapi", "docker"], ["Python", "FastAPI"])
+    assert match["score"] == 66.7
+    assert match["matched"] == ["python", "fastapi"]
+    assert match["missing"] == ["docker"]

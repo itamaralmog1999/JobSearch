@@ -42,3 +42,17 @@ py app.py
 ```powershell
 py -m pytest
 ```
+
+## מסד נתונים
+
+- SQLite מקומי: `instance/jobsearch.db`
+- PostgreSQL: הגדירו `DATABASE_URL=postgresql://...`
+- עדכון המבנה:
+
+```powershell
+py -m flask --app app db upgrade
+py -m flask --app app db migrate -m "Describe the schema change"
+```
+
+הסכמה מכסה משתמשים, קורות חיים, גרסאות, סעיפים, מיומנויות,
+הוכחות מיומנויות, משרות, מועמדויות והיסטוריית סטטוסים.

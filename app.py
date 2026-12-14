@@ -1,10 +1,16 @@
 from pathlib import Path
 
-from flask import Flask, render_template, request, send_from_directory
+from flask import Flask, jsonify, render_template, request, send_from_directory
 from werkzeug.utils import secure_filename
 from resume_analyzer import analyze_resume
 from resume_extractor import extract_resume
 from duplicate_manager import DuplicateManager, content_hash, file_hash
+from database import configure_database, db
+import models
+import models_resume
+import models_jobs
+import models_skills
+from database_service import get_local_owner, persist_resume_analysis
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -17,6 +23,7 @@ OUTPUT_DIR.mkdir(exist_ok=True)
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
+configure_database(app)
 duplicate_manager = DuplicateManager(UPLOAD_DIR)
 
 
@@ -138,6 +145,13 @@ def index():
                     upload_path.unlink(missing_ok=True)
                 output_path = write_analysis(filename, analysis)
                 output_filename = output_path.name
+                persist_resume_analysis(
+                    original_filename=filename,
+                    stored_path=str(upload_path),
+                    text_hash=text_hash,
+                    analysis=analysis,
+                    output_path=str(output_path),
+                )
 
     return render_template(
         "index.html",
@@ -151,6 +165,24 @@ def index():
 @app.route("/output/<path:filename>")
 def download(filename):
     return send_from_directory(OUTPUT_DIR, filename, as_attachment=True)
+
+
+@app.route("/api/resumes")
+def list_resumes():
+    owner = get_local_owner()
+    items = [
+        {
+            "id": resume.id,
+            "name": resume.name,
+            "language": resume.language,
+            "source_filename": resume.source_filename,
+            "created_at": resume.created_at.isoformat(),
+            "versions": len(resume.versions),
+        }
+        for resume in owner.resumes
+        if resume.deleted_at is None
+    ]
+    return jsonify(items)
 
 
 if __name__ == "__main__":

@@ -2,6 +2,10 @@ from app import allowed_file, app
 from resume_analyzer import analyze_resume, detect_language, find_phones, find_links
 from duplicate_manager import content_hash
 from skill_evidence import find_skill_evidence
+from database import db
+from models_resume import Resume, ResumeVersion, ResumeSection
+from models_skills import Skill, ResumeSkill, SkillEvidence
+from database_service import persist_resume_analysis
 
 
 def test_allowed_file_accepts_supported_extensions():
@@ -135,3 +139,38 @@ def test_mysql_gets_mysql_specific_project_not_python_fallback():
     evidence = {row["skill"]: row for row in analysis["skill_evidence"]}
     assert evidence["MySQL"]["project_title"] == "Jobs and Skills Database"
     assert "MySQL" in evidence["MySQL"]["suggested_project"]
+
+
+def test_database_persists_resume_version_sections_and_skills():
+    text = """
+    Itamar Almog
+    Profile:
+    Backend developer with Python and SQL experience.
+    Technologies:
+    Python, SQL, Git
+    """
+    analysis = analyze_resume(text)
+    with app.app_context():
+        resume = persist_resume_analysis(
+            original_filename="test_database.pdf",
+            stored_path="uploads/test_database.pdf",
+            text_hash=content_hash(text),
+            analysis=analysis,
+            output_path="output/test_database.txt",
+        )
+        assert resume is not None
+        assert Resume.query.count() >= 1
+        assert ResumeVersion.query.filter_by(resume_id=resume.id).count() == 1
+        assert ResumeSection.query.filter(
+            ResumeSection.version_id == resume.versions[0].id
+        ).count() >= 1
+        assert ResumeSkill.query.filter(
+            ResumeSkill.resume_version_id == resume.versions[0].id
+        ).count() >= 1
+
+
+def test_resume_api_returns_persisted_resume():
+    with app.test_client() as client:
+        response = client.get("/api/resumes")
+        assert response.status_code == 200
+        assert isinstance(response.get_json(), list)

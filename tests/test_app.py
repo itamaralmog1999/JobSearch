@@ -1,4 +1,4 @@
-from app import allowed_file
+from app import allowed_file, app
 from resume_analyzer import analyze_resume, detect_language, find_phones, find_links
 
 
@@ -77,3 +77,10 @@ def test_language_specific_analysis_labels_and_sections():
     ]
     assert hebrew["language"] == "he"
     assert hebrew["summary"][0] == "סיכום מקצועי"
+
+
+def test_template_direction_matches_resume_language():
+    with app.test_client() as client:
+        response = client.get("/")
+        assert 'lang="he"' in response.text
+        assert 'dir="rtl"' in response.text

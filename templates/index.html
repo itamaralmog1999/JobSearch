@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="{{ analysis.language if analysis else 'he' }}" dir="{{ 'rtl' if not analysis or analysis.language == 'he' else 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>סורק קורות חיים</title>
+    <title>{{ "Resume Scanner" if analysis and analysis.language == "en" else "סורק קורות חיים" }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>

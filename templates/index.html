@@ -23,15 +23,21 @@
 
         {% if analysis %}
             <section class="results">
-                <h2>תוצאות הסריקה</h2>
+                <h2>{{ "תוצאות הסריקה" if analysis.language == "he" else "Resume Analysis" }}</h2>
+                <section class="resume-summary">
+                    <h3>{{ analysis.summary[0] }}</h3>
+                    {% for line in analysis.summary[1:] %}
+                        <p>{{ line }}</p>
+                    {% endfor %}
+                </section>
                 <dl>
-                    <dt>מספר מילים</dt>
+                    <dt>{{ "מספר מילים" if analysis.language == "he" else "Word count" }}</dt>
                     <dd>{{ analysis.word_count }}</dd>
-                    <dt>כתובות דוא"ל</dt>
-                    <dd>{{ analysis.emails | join(", ") or "לא נמצאו" }}</dd>
-                    <dt>מספרי טלפון</dt>
-                    <dd>{{ analysis.phones | join(", ") or "לא נמצאו" }}</dd>
-                    <dt>קישורים</dt>
+                    <dt>{{ "כתובת דוא\"ל" if analysis.language == "he" else "Email" }}</dt>
+                    <dd>{{ analysis.emails | join(", ") or ("לא נמצאו" if analysis.language == "he" else "Not found") }}</dd>
+                    <dt>{{ "מספרי טלפון" if analysis.language == "he" else "Phone" }}</dt>
+                    <dd>{{ analysis.phones | join(", ") or ("לא נמצאו" if analysis.language == "he" else "Not found") }}</dd>
+                    <dt>{{ "קישורים" if analysis.language == "he" else "Links" }}</dt>
                     <dd>
                         {% for url in analysis.urls %}
                             <a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a>

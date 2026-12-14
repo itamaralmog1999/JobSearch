@@ -86,17 +86,25 @@ def find_experience(text):
 
 
 SECTION_NAMES = (
-    ("פרופיל", ("profile", "פרופיל")),
-    ("השכלה", ("education", "השכלה")),
-    ("ניסיון מקצועי", ("professional experience", "ניסיון מקצועי")),
-    ("טכנולוגיות ויכולות", ("technologies", "טכנולוגיות")),
-    ("פרויקטים אישיים", ("personal projects", "פרויקטים אישיים")),
+    ("Profile", "פרופיל", ("profile", "פרופיל")),
+    ("Education", "השכלה", ("education", "השכלה")),
+    ("Professional Experience", "ניסיון מקצועי", ("professional experience", "ניסיון מקצועי")),
+    ("Technologies", "טכנולוגיות ויכולות", ("technologies", "technologies (hands-on experience)", "טכנולוגיות")),
+    ("Personal Projects", "פרויקטים אישיים", ("personal projects", "פרויקטים אישיים")),
+    ("Languages", "שפות", ("languages", "שפות")),
 )
+
+
+def detect_language(text):
+    hebrew_characters = len(re.findall(r"[א-ת]", text))
+    return "he" if hebrew_characters > len(re.findall(r"[A-Za-z]", text)) * 0.25 else "en"
 
 
 def split_resume_sections(text):
     sections = []
-    current_name = "מידע ראשוני"
+    language = detect_language(text)
+    initial_name = "מידע ראשוני" if language == "he" else "Contact Information"
+    current_name = initial_name
     current_lines = []
 
     for raw_line in text.splitlines():
@@ -108,9 +116,9 @@ def split_resume_sections(text):
 
         matched_name = None
         normalized = line.lower().rstrip(":")
-        for name, keywords in SECTION_NAMES:
+        for english_name, hebrew_name, keywords in SECTION_NAMES:
             if any(normalized == keyword or normalized.startswith(keyword) for keyword in keywords):
-                matched_name = name
+                matched_name = hebrew_name if language == "he" else english_name
                 break
 
         if matched_name:
@@ -139,10 +147,53 @@ def clean_section_lines(lines):
     return cleaned
 
 
+def build_summary(text, analysis):
+    language = detect_language(text)
+    skills = analysis["skills"]
+    education_lines = analysis["education"]
+    sections = {section["name"]: section["lines"] for section in analysis["sections"]}
+    project_lines = sections.get("פרויקטים אישיים" if language == "he" else "Personal Projects", [])
+    experience_lines = sections.get("ניסיון מקצועי" if language == "he" else "Professional Experience", [])
+
+    if language == "he":
+        summary = ["סיכום מקצועי"]
+        profile = sections.get("פרופיל", [])
+        if profile:
+            summary.append(" ".join(profile[:3]))
+        summary.append(
+            "תחומי ידע: "
+            + (", ".join(skills) if skills else "לא זוהו במדויק מיומנויות מתוך הקובץ")
+        )
+        if education_lines:
+            summary.append("השכלה שהופיעה בקורות החיים: " + " | ".join(education_lines[:4]))
+        if experience_lines:
+            summary.append("ניסיון מקצועי: " + " | ".join(experience_lines[:3]))
+        if project_lines:
+            summary.append("פרויקטים אישיים: " + " | ".join(project_lines[:4]))
+        return summary
+
+    summary = ["Professional Summary"]
+    profile = sections.get("Profile", [])
+    if profile:
+        summary.append(" ".join(profile[:3]))
+    summary.append(
+        "Areas of knowledge: "
+        + (", ".join(skills) if skills else "No skills could be identified reliably")
+    )
+    if education_lines:
+        summary.append("Education from the CV: " + " | ".join(education_lines[:4]))
+    if experience_lines:
+        summary.append("Professional experience: " + " | ".join(experience_lines[:3]))
+    if project_lines:
+        summary.append("Personal projects: " + " | ".join(project_lines[:4]))
+    return summary
+
+
 def analyze_resume(text, extracted_links=None):
     clean_lines = [line.strip() for line in text.splitlines() if line.strip()]
-    return {
-        "possible_names": clean_lines[:3],
+    language = detect_language(text)
+    analysis = {
+        "possible_names": clean_lines[:1],
         "emails": find_emails(text),
         "phones": find_phones(text),
         "urls": find_links(text, extracted_links),
@@ -153,4 +204,7 @@ def analyze_resume(text, extracted_links=None):
         "sections": split_resume_sections(text),
         "word_count": len(re.findall(r"\b[\w@.-]+\b", text, re.UNICODE)),
         "full_text": text.strip(),
+        "language": language,
     }
+    analysis["summary"] = build_summary(text, analysis)
+    return analysis

@@ -25,31 +25,49 @@ def allowed_file(filename):
 def write_analysis(filename, analysis):
     def list_lines(key):
         values = analysis[key]
-        return [f"- {value}" for value in values] if values else ["- לא נמצאו"]
+        empty = "- Not found" if analysis["language"] == "en" else "- לא נמצאו"
+        return [f"- {value}" for value in values] if values else [empty]
+
+    he = analysis["language"] == "he"
+    labels = {
+        "title": "סיכום קורות חיים" if he else "Resume Summary",
+        "source": "מסמך מקור" if he else "Source document",
+        "words": "מספר מילים" if he else "Word count",
+        "contact": "פרטי קשר" if he else "Contact Information",
+        "name": "שם" if he else "Name",
+        "email": "דוא\"ל" if he else "Email",
+        "phone": "טלפון" if he else "Phone",
+        "links": "קישורים" if he else "Links",
+        "paragraphs": "פסקאות הקורות חיים" if he else "Resume Paragraphs",
+    }
 
     lines = [
         "=" * 48,
-        "סיכום קורות חיים",
+        labels["title"],
         "=" * 48,
-        f"מסמך מקור: {filename}",
-        f"מספר מילים: {analysis['word_count']}",
+        f"{labels['source']}: {filename}",
+        f"{labels['words']}: {analysis['word_count']}",
         "",
-        "פרטי קשר",
+        "סיכום" if he else "Summary",
         "-" * 48,
-        "שם אפשרי:",
+        *analysis["summary"],
+        "",
+        labels["contact"],
+        "-" * 48,
+        f"{labels['name']}:",
         *[f"- {value}" for value in analysis["possible_names"]],
         "",
-        "דוא\"ל:",
+        f"{labels['email']}:",
         *list_lines("emails"),
         "",
-        "טלפון:",
+        f"{labels['phone']}:",
         *list_lines("phones"),
         "",
-        "קישורים:",
+        f"{labels['links']}:",
         *list_lines("urls"),
         "",
         "",
-        "פסקאות הקורות חיים",
+        labels["paragraphs"],
         "=" * 48,
     ]
     for section in analysis["sections"]:

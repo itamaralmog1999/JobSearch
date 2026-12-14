@@ -1,5 +1,5 @@
 from app import allowed_file
-from resume_analyzer import analyze_resume, find_phones, find_links
+from resume_analyzer import analyze_resume, detect_language, find_phones, find_links
 
 
 def test_allowed_file_accepts_supported_extensions():
@@ -58,9 +58,22 @@ def test_resume_sections_are_preserved():
     """
     analysis = analyze_resume(text)
     names = [section["name"] for section in analysis["sections"]]
-    assert "פרופיל" in names
-    assert "השכלה" in names
-    assert "ניסיון מקצועי" in names
-    education = next(section for section in analysis["sections"] if section["name"] == "השכלה")
+    assert "Profile" in names
+    assert "Education" in names
+    assert "Professional Experience" in names
+    education = next(section for section in analysis["sections"] if section["name"] == "Education")
     assert education["lines"] == ["B.Sc. Computer Science."]
     assert all("Software engineer." not in line for line in education["lines"])
+
+
+def test_language_specific_analysis_labels_and_sections():
+    english = analyze_resume("ITAMAR ALMOG\nProfile:\nPython developer.\nEducation:\nB.Sc.")
+    hebrew = analyze_resume("איתמר אלמוג\nפרופיל:\nמפתח תוכנה.\nהשכלה:\nתואר.")
+    assert english["language"] == "en"
+    assert detect_language(english["full_text"]) == "en"
+    assert english["summary"][0] == "Professional Summary"
+    assert [section["name"] for section in english["sections"]] == [
+        "Contact Information", "Profile", "Education"
+    ]
+    assert hebrew["language"] == "he"
+    assert hebrew["summary"][0] == "סיכום מקצועי"

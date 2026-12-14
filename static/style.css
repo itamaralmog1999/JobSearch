@@ -86,3 +86,15 @@ dd {
     line-height: 1.55;
     white-space: pre-wrap;
 }
+
+.resume-summary {
+    margin: 20px 0;
+    padding: 18px;
+    border-radius: 12px;
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+}
+
+.resume-summary h3 {
+    margin-top: 0;
+}

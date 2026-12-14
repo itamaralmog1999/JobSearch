@@ -1,7 +1,7 @@
 """Create product database schema
 
 Revision ID: 709927139c7c
-Revises: 
+Revises:
 Create Date: 2026-12-14 20:21:19.421635
 
 """

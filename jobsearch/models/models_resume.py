@@ -4,8 +4,8 @@ from datetime import datetime
 from sqlalchemy import JSON, ForeignKey, Index, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from database import db
-from models import utc_now, uuid_value
+from jobsearch.database import db
+from jobsearch.models.models import utc_now, uuid_value
 
 
 class Resume(db.Model):

@@ -1,11 +1,11 @@
 from app import allowed_file, app
-from resume_analyzer import analyze_resume, detect_language, find_phones, find_links
-from duplicate_manager import content_hash
-from skill_evidence import find_skill_evidence
-from database import db
-from models_resume import Resume, ResumeVersion, ResumeSection
-from models_skills import Skill, ResumeSkill, SkillEvidence
-from database_service import persist_resume_analysis
+from jobsearch.resume.resume_analyzer import analyze_resume, detect_language, find_phones, find_links
+from jobsearch.services.duplicate_manager import content_hash
+from jobsearch.resume.skill_evidence import find_skill_evidence
+from jobsearch.database import db
+from jobsearch.models.models_resume import Resume, ResumeVersion, ResumeSection
+from jobsearch.models.models_skills import Skill, ResumeSkill, SkillEvidence
+from jobsearch.services.database_service import persist_resume_analysis
 
 
 def test_allowed_file_accepts_supported_extensions():

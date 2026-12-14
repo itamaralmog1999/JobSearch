@@ -1,7 +1,7 @@
 import re
-from resume_profile import find_name, find_technical_skills, find_soft_skills, infer_roles
-from resume_dates import find_dates, extract_dated_entries
-from skill_evidence import find_skill_evidence
+from jobsearch.resume.resume_profile import find_name, find_technical_skills, find_soft_skills, infer_roles
+from jobsearch.resume.resume_dates import find_dates, extract_dated_entries
+from jobsearch.resume.skill_evidence import find_skill_evidence
 
 
 SKILLS = [

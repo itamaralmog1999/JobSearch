@@ -3,8 +3,8 @@ from datetime import datetime
 from sqlalchemy import JSON, Enum, ForeignKey, Index, Integer, Numeric, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from database import db
-from models import ApplicationStatus, utc_now, uuid_value
+from jobsearch.database import db
+from jobsearch.models.models import ApplicationStatus, utc_now, uuid_value
 
 
 class Job(db.Model):

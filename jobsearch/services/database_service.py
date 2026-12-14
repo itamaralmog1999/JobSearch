@@ -1,9 +1,9 @@
 from sqlalchemy.exc import IntegrityError
 
-from database import db
-from models import User
-from models_resume import Resume, ResumeSection, ResumeVersion
-from models_skills import ResumeSkill, Skill, SkillEvidence
+from jobsearch.database import db
+from jobsearch.models.models import User
+from jobsearch.models.models_resume import Resume, ResumeSection, ResumeVersion
+from jobsearch.models.models_skills import ResumeSkill, Skill, SkillEvidence
 
 
 def get_local_owner():

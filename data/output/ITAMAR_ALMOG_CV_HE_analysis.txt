@@ -1,0 +1,228 @@
+================================================
+סיכום קורות חיים
+================================================
+מסמך מקור: ITAMAR_ALMOG_CV_HE.pdf
+מספר מילים: 349
+
+סיכום
+------------------------------------------------
+סיכום מקצועי
+בוגר מדעי המחשב עם ניסיון מוכח בפיתוח Backend ומומחיות מתקדמת ב-SQL. מתחיל כעת לימודים במסלול פרה- מאסטר בהנדסת מחשבים באוניברסיטת בר -אילן. מחפש משרת סטודנט כמפתח תוכנה.
+תחומי ידע: Python, JavaScript, React, Node.js, FastAPI, SQL, MySQL, Git, GitHub, Flask, Java, C++, C, Linux, Windows, Unix, RESTful APIs, Android Studio, DXF, Vue.js, Agile, CI/CD
+מיומנויות רכות: תקשורת
+תפקידים מזוהים: מפתח תוכנה. | מפתח תוכנה  Soloדצמבר 2025 עד יולי2026 | מפתח Full-Stack / Backend   אוקטובר2022  עד אוקטובר2024
+השכלה שהופיעה בקורות החיים: • לימודים מתקדמים כהכנה למעבר למסלול תואר שני M.Sc בהנדסת מחשבים. | אוניברסיטת אריאל | B.Sc במדעי המחשב ומתמטיקה2019 עד אוקטובר2022
+ניסיון מקצועי: פורת מדידות מפתח תוכנה  Soloדצמבר 2025 עד יולי2026 | • פיתוח תשתית אוטומציה ב-Python ו-FastAPI, שהובילה לאוטומציה מלאה עבור80% מתהליכי העבודה הסטנדרטיים בחברה. | • שילוב תהליכי עיבוד קבצי DXF מתקדמים וניהול גרסאות והטמעה באמצעות Git.
+פרויקטים אישיים: OrgChart System C++, Linux  קישור לbGitHu | • בניית מבנה נתונים מותאם אישית של עץ ארגוני עם איטרטורים למעבר וסריקה במספר אלגוריתמים. | C++, Linux roBasketball League Simulat קישור לbGitHu | • סימולציה של תשתית ליגת ספורט הכוללת סטטיסטיקות קבוצתיות ותזמון משחקים באמצעות OOD.
+
+פרטי קשר
+------------------------------------------------
+שם:
+- איתמר אלמוג
+
+דוא"ל:
+- itamaralmog00@gmail.com
+
+טלפון:
+- 058-4071159
+
+קישורים:
+- https://github.com
+- https://linkedin.com
+- https://github.com/itamaralmog
+- https://www.linkedin.com/in/itamaralmog/
+- https://github.com/itamaralmog/orgchart-b
+- https://github.com/itamaralmog/b-ball
+- https://github.com/itamaralmog/coup-b
+- https://github.com/itamaralmog/sw_systems_hw3
+
+מיומנויות טכניות:
+- Python
+- JavaScript
+- React
+- Node.js
+- FastAPI
+- SQL
+- MySQL
+- Git
+- GitHub
+- Flask
+- Java
+- C++
+- C
+- Linux
+- Windows
+- Unix
+- RESTful APIs
+- Android Studio
+- DXF
+- Vue.js
+- Agile
+- CI/CD
+
+מיומנויות רכות:
+- תקשורת
+
+תאריכים:
+- 2025
+
+תפקידים:
+- מפתח תוכנה.
+- מפתח תוכנה  Soloדצמבר 2025 עד יולי2026
+- מפתח Full-Stack / Backend   אוקטובר2022  עד אוקטובר2024
+
+הוכחות ליכולות:
+- Python: strong
+  מקור: ניסיון מקצועי — • פיתוח תשתית אוטומציה ב-Python ו-FastAPI, שהובילה לאוטומציה מלאה עבור80% מתהליכי העבודה הסטנדרטיים בחברה.
+  מקור: ניסיון מקצועי — • פיתוח, אופטימיזציה ותחזוקה של מערכות RESTful API מאובטחות ב-Node.js Express ו-Python Flask בסביבות Windows ו-Unix.
+  מקור: טכנולוגיות ויכולות — • Python, Node.js Express, FastAPI, Flask, JavaScript
+- JavaScript: moderate
+  מקור: טכנולוגיות ויכולות — • Python, Node.js Express, FastAPI, Flask, JavaScript
+  הערה: הוסף תוצאה מדידה או שימוש קונקרטי.
+  פרויקט מומלץ: מתאם משרה וקורות חיים
+  מה לבנות: בנה מסך JavaScript שמדגיש מילות מפתח במשרה מול ראיות בקורות חיים ומציג פערי מיומנות.
+- React: strong
+  מקור: ניסיון מקצועי — • בניית רכיבי Frontend דינמיים ב-React.js ו-Vue.js לתמיכה בכלים אופרטיביים פנימיים.
+  מקור: טכנולוגיות ויכולות — • Advanced SQL MySQL, Java, C++, React.js, Vue.js
+- Node.js: strong
+  מקור: ניסיון מקצועי — • פיתוח, אופטימיזציה ותחזוקה של מערכות RESTful API מאובטחות ב-Node.js Express ו-Python Flask בסביבות Windows ו-Unix.
+  מקור: טכנולוגיות ויכולות — • Python, Node.js Express, FastAPI, Flask, JavaScript
+- FastAPI: strong
+  מקור: ניסיון מקצועי — • פיתוח תשתית אוטומציה ב-Python ו-FastAPI, שהובילה לאוטומציה מלאה עבור80% מתהליכי העבודה הסטנדרטיים בחברה.
+  מקור: טכנולוגיות ויכולות — • Python, Node.js Express, FastAPI, Flask, JavaScript
+- SQL: moderate
+  מקור: פרופיל — בוגר מדעי המחשב עם ניסיון מוכח בפיתוח Backend ומומחיות מתקדמת ב-SQL.
+  מקור: טכנולוגיות ויכולות — • Advanced SQL MySQL, Java, C++, React.js, Vue.js
+  הערה: הוסף תוצאה מדידה או שימוש קונקרטי.
+  פרויקט מומלץ: מעקב מועמדויות ואנליטיקה
+  מה לבנות: תכנן SQLite/PostgreSQL למשרות ומועמדויות; הפק שאילתות לשיעור תגובה, זמן למשרה וסטטוס לפי חודש.
+- MySQL: moderate
+  מקור: טכנולוגיות ויכולות — • Advanced SQL MySQL, Java, C++, React.js, Vue.js
+  הערה: הוסף תוצאה מדידה או שימוש קונקרטי.
+  פרויקט מומלץ: מאגר תפקידים ומיומנויות
+  מה לבנות: בנה מודל MySQL למשרות, מיומנויות, חברות ומועמדויות; כלול אינדקסים למילות מפתח ותוצאות שאילתות.
+- Git: strong
+  מקור: ניסיון מקצועי — • שילוב תהליכי עיבוד קבצי DXF מתקדמים וניהול גרסאות והטמעה באמצעות Git.
+  מקור: ניסיון מקצועי — • עבודה בצוותים מולטי -דיסציפלינריים בסביבת Agile, תוך שימוש ב-Git לניהול קוד ותהליכי CI/CD.
+  מקור: טכנולוגיות ויכולות — • Android Studio, RESTful APIs, Git, Windows, Unix, DXF Processing
+- GitHub: moderate
+  מקור: מידע ראשוני — github.com|  linkedin.com4071159 | itamaralmog00@gmail.com | -058
+  הערה: הוסף תוצאה מדידה או שימוש קונקרטי.
+  פרויקט מומלץ: תיק עבודות מקורות החיים
+  מה לבנות: הכן ריפו מסודר לפרויקטי CV עם README, צילום מסך, demo, טסטים והצגה של השפעה מדידה.
+- Flask: strong
+  מקור: ניסיון מקצועי — • פיתוח, אופטימיזציה ותחזוקה של מערכות RESTful API מאובטחות ב-Node.js Express ו-Python Flask בסביבות Windows ו-Unix.
+  מקור: טכנולוגיות ויכולות — • Python, Node.js Express, FastAPI, Flask, JavaScript
+- Java: strong
+  מקור: ניסיון מקצועי — • תכנון ופיתוח אפליקציית מובייל לאנדרואיד מאפס ב-Java בתוך Android Studio, כולל עיצוב ממשק, אחסון מאובטח ומשימות רקע.
+  מקור: טכנולוגיות ויכולות — • Advanced SQL MySQL, Java, C++, React.js, Vue.js
+- C++: strong
+  מקור: השכלה — • הישגים בולטים: אלגוריתמים 100, ארכיטקטורת מחשבים100, תכנות מערכות ב-C++ עם ציון98, חישוביות98, הנדסת תוכנה96 ,
+  מקור: טכנולוגיות ויכולות — • Advanced SQL MySQL, Java, C++, React.js, Vue.js
+  מקור: פרויקטים אישיים — OrgChart System C++, Linux  קישור לbGitHu
+  מקור: פרויקטים אישיים — C++, Linux roBasketball League Simulat קישור לbGitHu
+  מקור: פרויקטים אישיים — C++, Linux  Coup Board Game Simulation קישור לGitHub
+- C: strong
+  מקור: השכלה — • הישגים בולטים: אלגוריתמים 100, ארכיטקטורת מחשבים100, תכנות מערכות ב-C++ עם ציון98, חישוביות98, הנדסת תוכנה96 ,
+  מקור: טכנולוגיות ויכולות — • Advanced SQL MySQL, Java, C++, React.js, Vue.js
+  מקור: פרויקטים אישיים — OrgChart System C++, Linux  קישור לbGitHu
+  מקור: פרויקטים אישיים — C++, Linux roBasketball League Simulat קישור לbGitHu
+  מקור: פרויקטים אישיים — C++, Linux  Coup Board Game Simulation קישור לGitHub
+  מקור: פרויקטים אישיים — C, Linux Text Finder Utility קישור לGitHub
+- Linux: strong
+  מקור: פרויקטים אישיים — OrgChart System C++, Linux  קישור לbGitHu
+  מקור: פרויקטים אישיים — C++, Linux roBasketball League Simulat קישור לbGitHu
+  מקור: פרויקטים אישיים — C++, Linux  Coup Board Game Simulation קישור לGitHub
+  מקור: פרויקטים אישיים — C, Linux Text Finder Utility קישור לGitHub
+- Windows: strong
+  מקור: ניסיון מקצועי — • פיתוח, אופטימיזציה ותחזוקה של מערכות RESTful API מאובטחות ב-Node.js Express ו-Python Flask בסביבות Windows ו-Unix.
+  מקור: טכנולוגיות ויכולות — • Android Studio, RESTful APIs, Git, Windows, Unix, DXF Processing
+- Unix: strong
+  מקור: ניסיון מקצועי — • פיתוח, אופטימיזציה ותחזוקה של מערכות RESTful API מאובטחות ב-Node.js Express ו-Python Flask בסביבות Windows ו-Unix.
+  מקור: טכנולוגיות ויכולות — • Android Studio, RESTful APIs, Git, Windows, Unix, DXF Processing
+- RESTful APIs: moderate
+  מקור: טכנולוגיות ויכולות — • Android Studio, RESTful APIs, Git, Windows, Unix, DXF Processing
+  הערה: הוסף תוצאה מדידה או שימוש קונקרטי.
+  פרויקט מומלץ: JobSearch REST Backend
+  מה לבנות: בנה API עם קורות חיים, משרות, מועמדויות, הרשאות, pagination וטסטי אינטגרציה.
+- Android Studio: strong
+  מקור: ניסיון מקצועי — • תכנון ופיתוח אפליקציית מובייל לאנדרואיד מאפס ב-Java בתוך Android Studio, כולל עיצוב ממשק, אחסון מאובטח ומשימות רקע.
+  מקור: טכנולוגיות ויכולות — • Android Studio, RESTful APIs, Git, Windows, Unix, DXF Processing
+- DXF: strong
+  מקור: ניסיון מקצועי — • שילוב תהליכי עיבוד קבצי DXF מתקדמים וניהול גרסאות והטמעה באמצעות Git.
+  מקור: טכנולוגיות ויכולות — • Android Studio, RESTful APIs, Git, Windows, Unix, DXF Processing
+- Vue.js: strong
+  מקור: ניסיון מקצועי — • בניית רכיבי Frontend דינמיים ב-React.js ו-Vue.js לתמיכה בכלים אופרטיביים פנימיים.
+  מקור: טכנולוגיות ויכולות — • Advanced SQL MySQL, Java, C++, React.js, Vue.js
+- Agile: strong
+  מקור: ניסיון מקצועי — • עבודה בצוותים מולטי -דיסציפלינריים בסביבת Agile, תוך שימוש ב-Git לניהול קוד ותהליכי CI/CD.
+- CI/CD: strong
+  מקור: ניסיון מקצועי — • עבודה בצוותים מולטי -דיסציפלינריים בסביבת Agile, תוך שימוש ב-Git לניהול קוד ותהליכי CI/CD.
+- תקשורת: moderate
+  מקור: השכלה — • קורסי ליבה: מבני נתונים ואלגוריתמים, תכנות מונחה עצמים OOP , מערכות הפעלה, ארכיטקטורת מחשבים, רשתות תקשורת, מסדי
+  הערה: הוסף תוצאה מדידה או שימוש קונקרטי.
+  פרויקט מומלץ: פרויקט להוכחת תקשורת
+  מה לבנות: בנה תכונת תקשורת מלאה בתוך אפליקציית JobSearch, עם טסטים, נתוני שימוש ותוצאה מתועדת.
+
+
+פסקאות הקורות חיים
+================================================
+
+מידע ראשוני
+-----------
+איתמר אלמוג
+בוגר מדעי המחשב-מאסטר בהנדסת מחשבים באוניברסיטת בר -אילן
+github.com|  linkedin.com4071159 | itamaralmog00@gmail.com | -058
+
+פרופיל
+------
+בוגר מדעי המחשב עם ניסיון מוכח בפיתוח Backend ומומחיות מתקדמת ב-SQL.
+מתחיל כעת לימודים במסלול פרה- מאסטר בהנדסת מחשבים באוניברסיטת בר -אילן.
+מחפש משרת סטודנט כמפתח תוכנה.
+
+השכלה
+-----
+אוניברסיטת בר -אילן-מאסטר בהנדסת מחשבים2026
+• לימודים מתקדמים כהכנה למעבר למסלול תואר שני M.Sc בהנדסת מחשבים.
+• קורסים קרובים: תכן לוגי (תכנון חומרה מתקדם ומערכות לוגיות).
+בית הספר למודיעין וסייבר צה"ל2022 עד פברואר2023
+• הכשרה טכנולוגית אינטנסיבית במסגרת חיל המודיעין, התמקדות במערכות תפעול ומתודולוגיות פיתוח.
+אוניברסיטת אריאל | B.Sc במדעי המחשב ומתמטיקה2019 עד אוקטובר2022
+• ממוצע ציונים85 חלקי100
+• קורסי ליבה: מבני נתונים ואלגוריתמים, תכנות מונחה עצמים OOP , מערכות הפעלה, ארכיטקטורת מחשבים, רשתות תקשורת, מסדי
+נתונים, למידת מכונה ולמידה עמוקה.
+• הישגים בולטים: אלגוריתמים 100, ארכיטקטורת מחשבים100, תכנות מערכות ב-C++ עם ציון98, חישוביות98, הנדסת תוכנה96 ,
+אלגברה ליניארית94, מסדי נתונים94.
+
+ניסיון מקצועי
+-------------
+פורת מדידות מפתח תוכנה  Soloדצמבר 2025 עד יולי2026
+• פיתוח תשתית אוטומציה ב-Python ו-FastAPI, שהובילה לאוטומציה מלאה עבור80% מתהליכי העבודה הסטנדרטיים בחברה.
+• שילוב תהליכי עיבוד קבצי DXF מתקדמים וניהול גרסאות והטמעה באמצעות Git.
+צה"ל, יחידת לוטם-  חושן ומעוף מפתח Full-Stack / Backend   אוקטובר2022  עד אוקטובר2024
+• פיתוח, אופטימיזציה ותחזוקה של מערכות RESTful API מאובטחות ב-Node.js Express ו-Python Flask בסביבות Windows ו-Unix.
+• בניית רכיבי Frontend דינמיים ב-React.js ו-Vue.js לתמיכה בכלים אופרטיביים פנימיים.
+• תכנון ופיתוח אפליקציית מובייל לאנדרואיד מאפס ב-Java בתוך Android Studio, כולל עיצוב ממשק, אחסון מאובטח ומשימות רקע.
+• עבודה בצוותים מולטי -דיסציפלינריים בסביבת Agile, תוך שימוש ב-Git לניהול קוד ותהליכי CI/CD.
+
+טכנולוגיות ויכולות
+------------------
+• Python, Node.js Express, FastAPI, Flask, JavaScript
+• Advanced SQL MySQL, Java, C++, React.js, Vue.js
+• Android Studio, RESTful APIs, Git, Windows, Unix, DXF Processing
+
+פרויקטים אישיים
+---------------
+OrgChart System C++, Linux  קישור לbGitHu
+• בניית מבנה נתונים מותאם אישית של עץ ארגוני עם איטרטורים למעבר וסריקה במספר אלגוריתמים.
+C++, Linux roBasketball League Simulat קישור לbGitHu
+• סימולציה של תשתית ליגת ספורט הכוללת סטטיסטיקות קבוצתיות ותזמון משחקים באמצעות OOD.
+C++, Linux  Coup Board Game Simulation קישור לGitHub
+• מימוש סימולציה של משחק לוח אסטרטגי המנהלת חוקי משחק ומצבי שחקן מורכבים.
+C, Linux Text Finder Utility קישור לGitHub
+• פיתוח כלי CLI ברמת Low-Level לחיפוש מחרוזות וביטויים בתוך קבצי טקסט.
+
+שפות
+----
+• עברית: שפת אם
+• אנגלית: שליטה מלאה

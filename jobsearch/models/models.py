@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from sqlalchemy import JSON, Enum, ForeignKey, Index, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from database import db
+from jobsearch.database import db
 
 
 def utc_now():

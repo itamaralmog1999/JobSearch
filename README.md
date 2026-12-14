@@ -18,13 +18,19 @@
 
 ## מבנה הקוד
 
-- `app.py`: מסלולי Flask ויצירת דף התוצאות
-- `resume_extractor.py`: חילוץ טקסט מקבצי TXT, PDF ו-DOCX
-- `resume_analyzer.py`: זיהוי פרטים אישיים, מיומנויות, השכלה וקישורים
-- `resume_profile.py`: מיומנויות טכניות ורכות וזיהוי שם ותפקידים
-- `resume_dates.py`: חילוץ תאריכים ורשומות מתוארכות
-- `duplicate_manager.py`: מניעת שכפול העלאות על בסיס hash תכני
-- `tests/test_app.py`: בדיקות המודולים והממשק
+```text
+app.py               נקודת כניסה להרצה
+jobsearch/           קוד האפליקציה
+  app.py             מסלולי Flask
+  database.py        SQLAlchemy ומיגרציות
+  models/            מודלי מסד הנתונים
+  resume/            חילוץ, ניתוח וראיות מיומנות
+  services/          אחסון, דופליקציה ופעולות מסד נתונים
+data/                מסד וקבצי קורות חיים
+migrations/          מיגרציות Alembic
+web/                 תבניות HTML ו-CSS
+tests/               בדיקות אוטומטיות
+```
 
 ## הרצה מקומית
 
@@ -45,7 +51,7 @@ py -m pytest
 
 ## מסד נתונים
 
-- SQLite מקומי: `instance/jobsearch.db`
+- SQLite מקומי: `data/instance/jobsearch.db`
 - PostgreSQL: הגדירו `DATABASE_URL=postgresql://...`
 - עדכון המבנה:
 

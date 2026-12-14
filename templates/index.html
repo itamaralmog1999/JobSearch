@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>סורק קורות חיים</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h1>סורק קורות חיים</h1>
+        <p>העלה קורות חיים בעברית או באנגלית לקבלת ניתוח ראשוני.</p>
+
+        <form method="post" enctype="multipart/form-data" class="upload-form">
+            <label for="resume">קובץ קורות חיים</label>
+            <input id="resume" name="resume" type="file" accept=".pdf,.docx,.txt" required>
+            <button type="submit">סרוק קורות חיים</button>
+        </form>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        {% if analysis %}
+            <section class="results">
+                <h2>תוצאות הסריקה</h2>
+                <dl>
+                    <dt>מספר מילים</dt>
+                    <dd>{{ analysis.word_count }}</dd>
+                    <dt>כתובות דוא"ל</dt>
+                    <dd>{{ analysis.emails | join(", ") or "לא נמצאו" }}</dd>
+                    <dt>מספרי טלפון</dt>
+                    <dd>{{ analysis.phones | join(", ") or "לא נמצאו" }}</dd>
+                    <dt>קישורים</dt>
+                    <dd>
+                        {% for url in analysis.urls %}
+                            <a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a>
+                            {% if not loop.last %}<br>{% endif %}
+                        {% else %}
+                            לא נמצאו
+                        {% endfor %}
+                    </dd>
+                    <dt>מיומנויות מזוהות</dt>
+                    <dd>{{ analysis.skills | join(", ") or "לא נמצאו" }}</dd>
+                    <dt>שפות מזוהות</dt>
+                    <dd>{{ analysis.languages | join(", ") or "לא נמצאו" }}</dd>
+                    <dt>השכלה</dt>
+                    <dd>{{ analysis.education | join(" | ") or "לא נמצאה" }}</dd>
+                    <dt>ניסיון/תעסוקה</dt>
+                    <dd>{{ analysis.experience | join(" | ") or "לא נמצא" }}</dd>
+                </dl>
+                <a class="download" href="{{ url_for('download', filename=output_filename) }}">
+                    הורד את כל המידע לקובץ טקסט
+                </a>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>

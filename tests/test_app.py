@@ -1,0 +1,40 @@
+from app import allowed_file
+from resume_analyzer import analyze_resume, find_phones, find_links
+
+
+def test_allowed_file_accepts_supported_extensions():
+    assert allowed_file("resume.pdf")
+    assert allowed_file("resume.docx")
+    assert allowed_file("resume.txt")
+    assert not allowed_file("resume.exe")
+
+
+def test_analyze_resume_finds_contact_details_and_skills():
+    text = """
+    Itamar Almog
+    itamar@example.com
+    +972-50-123-4567
+    Python, SQL, Git, React
+    English and Hebrew
+    """
+
+    analysis = analyze_resume(text)
+
+    assert "itamar@example.com" in analysis["emails"]
+    assert "Python" in analysis["skills"]
+    assert "SQL" in analysis["skills"]
+    assert "English" in analysis["languages"]
+    assert "Hebrew" in analysis["languages"]
+
+
+def test_finds_israeli_mobile_numbers():
+    assert "050-123-4567" in find_phones("Phone: 050-123-4567")
+    assert "058-4071159" in find_phones("Mobile: 058-4071159")
+    assert "+972-50-123-4567" in find_phones("Mobile: +972-50-123-4567")
+
+
+def test_hyperlink_targets_are_preserved():
+    text = "LinkedIn"
+    links = find_links(text, ["https://www.linkedin.com/in/itamaralmog"])
+    assert "https://www.linkedin.com/in/itamaralmog" in links
+    assert "https://linkedin.com" in find_links("linkedin.com")

@@ -1,6 +1,7 @@
 from app import allowed_file, app
 from resume_analyzer import analyze_resume, detect_language, find_phones, find_links
 from duplicate_manager import content_hash
+from skill_evidence import find_skill_evidence
 
 
 def test_allowed_file_accepts_supported_extensions():
@@ -107,3 +108,18 @@ def test_duplicate_hash_normalizes_whitespace():
     first = "Itamar Almog\nPython Developer"
     second = "  Itamar   Almog\n\nPython Developer"
     assert content_hash(first) == content_hash(second)
+
+
+def test_skill_evidence_tracks_source_and_missing_proof():
+    text = """
+    ITAMAR ALMOG
+    Technologies:
+    Python, Docker
+    Professional Experience:
+    Developed a Python and FastAPI automation pipeline, achieving 80% automation.
+    """
+    analysis = analyze_resume(text)
+    evidence = {row["skill"]: row for row in analysis["skill_evidence"]}
+    assert evidence["Python"]["status"] == "strong"
+    assert evidence["Docker"]["status"] == "moderate"
+    assert evidence["Docker"]["suggested_project"]

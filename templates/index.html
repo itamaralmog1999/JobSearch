@@ -63,6 +63,36 @@
                     <dt>{{ "תפקידים" if analysis.language == "he" else "Roles" }}</dt>
                     <dd>{{ analysis.roles | join(", ") or ("לא נמצאו" if analysis.language == "he" else "Not found") }}</dd>
                 </dl>
+                <section class="skill-evidence">
+                    <h3>{{ "הוכחות ומקורות ליכולות" if analysis.language == "he" else "Skill Evidence" }}</h3>
+                    {% for item in analysis.skill_evidence %}
+                        <article class="skill-card {{ item.status }}">
+                            <div class="skill-card-head">
+                                <strong>{{ item.skill }}</strong>
+                                <span>{{ item.status | capitalize }}</span>
+                            </div>
+                            {% if item.evidence %}
+                                <ul>
+                                    {% for source in item.evidence %}
+                                        <li>
+                                            <b>{{ source.section }}:</b>
+                                            {{ source.text }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                            {% if item.warning %}
+                                <p class="warning">{{ item.warning }}</p>
+                            {% endif %}
+                            {% if item.suggested_project %}
+                                <p class="suggestion">
+                                    <b>{{ "פרויקט מומלץ:" if analysis.language == "he" else "Suggested project:" }}</b>
+                                    {{ item.suggested_project }}
+                                </p>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                </section>
                 {% for section in analysis.sections %}
                     <section class="resume-section">
                         <h3>{{ section.name }}</h3>

@@ -99,6 +99,44 @@ dd {
     margin-top: 0;
 }
 
+.skill-evidence {
+    margin-top: 24px;
+}
+
+.skill-card {
+    margin: 12px 0;
+    padding: 14px;
+    border-radius: 10px;
+    border-inline-start: 4px solid #94a3b8;
+    background: #f8fafc;
+}
+
+.skill-card.strong {
+    border-inline-start-color: #16a34a;
+}
+
+.skill-card.moderate {
+    border-inline-start-color: #d97706;
+}
+
+.skill-card.missing {
+    border-inline-start-color: #dc2626;
+}
+
+.skill-card-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.skill-card ul {
+    margin-bottom: 8px;
+}
+
+.skill-card .warning {
+    color: #9a3412;
+}
+
 .duplicate {
     margin: 16px 0;
     padding: 12px;

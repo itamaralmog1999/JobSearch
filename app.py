@@ -80,6 +80,17 @@ def write_analysis(filename, analysis):
         "Roles:" if not he else "תפקידים:",
         *[f"- {role}" for role in analysis["roles"]],
         "",
+        "Skill Evidence:" if not he else "הוכחות ליכולות:",
+        *[
+            "\n".join([
+                f"- {item['skill']}: {item['status']}",
+                *[f"  מקור: {source['section']} — {source['text']}" for source in item["evidence"]],
+                *(["  הערה: " + item["warning"]] if item["warning"] else []),
+                *(["  פרויקט מומלץ: " + item["suggested_project"]] if item["suggested_project"] else []),
+            ])
+            for item in analysis["skill_evidence"]
+        ],
+        "",
         "",
         labels["paragraphs"],
         "=" * 48,

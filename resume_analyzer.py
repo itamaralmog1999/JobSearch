@@ -1,6 +1,7 @@
 import re
 from resume_profile import find_name, find_technical_skills, find_soft_skills, infer_roles
 from resume_dates import find_dates, extract_dated_entries
+from skill_evidence import find_skill_evidence
 
 
 SKILLS = [
@@ -227,5 +228,11 @@ def analyze_resume(text, extracted_links=None):
         "full_text": text.strip(),
         "language": language,
     }
+    all_skills = unique(technical_skills + soft_skills)
+    analysis["skill_evidence"] = find_skill_evidence(
+        analysis["sections"],
+        all_skills,
+        language,
+    )
     analysis["summary"] = build_summary(text, analysis)
     return analysis

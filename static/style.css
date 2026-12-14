@@ -98,3 +98,12 @@ dd {
 .resume-summary h3 {
     margin-top: 0;
 }
+
+.duplicate {
+    margin: 16px 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: #fff7ed;
+    color: #9a3412;
+    border: 1px solid #fdba74;
+}

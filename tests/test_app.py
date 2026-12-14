@@ -1,5 +1,6 @@
 from app import allowed_file, app
 from resume_analyzer import analyze_resume, detect_language, find_phones, find_links
+from duplicate_manager import content_hash
 
 
 def test_allowed_file_accepts_supported_extensions():
@@ -84,3 +85,25 @@ def test_template_direction_matches_resume_language():
         response = client.get("/")
         assert 'lang="he"' in response.text
         assert 'dir="rtl"' in response.text
+
+
+def test_technical_soft_skill_dates_and_name_extraction():
+    text = """
+    Itamar Almog
+    Software Developer | Python | FastAPI | Git
+    Communication and teamwork are important.
+    Education:
+    Ariel University B.Sc. Computer Science Oct 2019 - Oct 2022
+    """
+    analysis = analyze_resume(text)
+    assert analysis["possible_names"] == ["Itamar Almog"]
+    assert "Python" in analysis["technical_skills"]
+    assert "Communication" in analysis["soft_skills"]
+    assert "Teamwork" in analysis["soft_skills"]
+    assert len(analysis["dates"]) >= 1
+
+
+def test_duplicate_hash_normalizes_whitespace():
+    first = "Itamar Almog\nPython Developer"
+    second = "  Itamar   Almog\n\nPython Developer"
+    assert content_hash(first) == content_hash(second)

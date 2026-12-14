@@ -4,6 +4,7 @@ from flask import Flask, render_template, request, send_from_directory
 from werkzeug.utils import secure_filename
 from resume_analyzer import analyze_resume
 from resume_extractor import extract_resume
+from duplicate_manager import DuplicateManager, content_hash, file_hash
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -16,6 +17,7 @@ OUTPUT_DIR.mkdir(exist_ok=True)
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
+duplicate_manager = DuplicateManager(UPLOAD_DIR)
 
 
 def allowed_file(filename):
@@ -66,6 +68,18 @@ def write_analysis(filename, analysis):
         f"{labels['links']}:",
         *list_lines("urls"),
         "",
+        "Technical Skills:" if not he else "מיומנויות טכניות:",
+        *[f"- {skill}" for skill in analysis["technical_skills"]],
+        "",
+        "Soft Skills:" if not he else "מיומנויות רכות:",
+        *[f"- {skill}" for skill in analysis["soft_skills"]],
+        "",
+        "Dates:" if not he else "תאריכים:",
+        *[f"- {date}" for date in analysis["dates"]],
+        "",
+        "Roles:" if not he else "תפקידים:",
+        *[f"- {role}" for role in analysis["roles"]],
+        "",
         "",
         labels["paragraphs"],
         "=" * 48,
@@ -83,6 +97,7 @@ def index():
     analysis = None
     error = None
     output_filename = None
+    duplicate = None
 
     if request.method == "POST":
         file = request.files.get("resume")
@@ -99,6 +114,16 @@ def index():
                 error = "לא הצלחנו לקרוא טקסט מהקובץ."
             else:
                 analysis = analyze_resume(text, extracted_links)
+                text_hash = content_hash(text)
+                duplicate = duplicate_manager.find_duplicate(text_hash)
+                duplicate_manager.register(
+                    filename,
+                    filename,
+                    text_hash,
+                    file_hash(upload_path),
+                )
+                if duplicate:
+                    upload_path.unlink(missing_ok=True)
                 output_path = write_analysis(filename, analysis)
                 output_filename = output_path.name
 
@@ -107,6 +132,7 @@ def index():
         analysis=analysis,
         error=error,
         output_filename=output_filename,
+        duplicate=duplicate,
     )
 
 

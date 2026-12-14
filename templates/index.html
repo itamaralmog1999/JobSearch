@@ -23,6 +23,12 @@
 
         {% if analysis %}
             <section class="results">
+                {% if duplicate %}
+                    <p class="duplicate">
+                        {{ "This resume was already uploaded: " if analysis.language == "en" else "קורות חיים אלה כבר הועלו בעבר: " }}
+                        {{ duplicate.original_name }}
+                    </p>
+                {% endif %}
                 <h2>{{ "תוצאות הסריקה" if analysis.language == "he" else "Resume Analysis" }}</h2>
                 <section class="resume-summary">
                     <h3>{{ analysis.summary[0] }}</h3>
@@ -46,6 +52,16 @@
                             לא נמצאו
                         {% endfor %}
                     </dd>
+                </dl>
+                <dl>
+                    <dt>{{ "מיומנויות טכניות" if analysis.language == "he" else "Technical Skills" }}</dt>
+                    <dd>{{ analysis.technical_skills | join(", ") or ("לא נמצאו" if analysis.language == "he" else "Not found") }}</dd>
+                    <dt>{{ "מיומנויות רכות" if analysis.language == "he" else "Soft Skills" }}</dt>
+                    <dd>{{ analysis.soft_skills | join(", ") or ("לא נמצאו" if analysis.language == "he" else "Not found") }}</dd>
+                    <dt>{{ "תאריכים" if analysis.language == "he" else "Dates" }}</dt>
+                    <dd>{{ analysis.dates | join(", ") or ("לא נמצאו" if analysis.language == "he" else "Not found") }}</dd>
+                    <dt>{{ "תפקידים" if analysis.language == "he" else "Roles" }}</dt>
+                    <dd>{{ analysis.roles | join(", ") or ("לא נמצאו" if analysis.language == "he" else "Not found") }}</dd>
                 </dl>
                 {% for section in analysis.sections %}
                     <section class="resume-section">

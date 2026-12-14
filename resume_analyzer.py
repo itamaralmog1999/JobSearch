@@ -1,4 +1,6 @@
 import re
+from resume_profile import find_name, find_technical_skills, find_soft_skills, infer_roles
+from resume_dates import find_dates, extract_dated_entries
 
 
 SKILLS = [
@@ -23,16 +25,14 @@ def find_emails(text):
 
 
 def find_phones(text):
-    candidates = re.findall(
-        r"(?:\+972[-\s]*|972[-\s]*|0)?"
-        r"(?:"
-        r"0?5\d[-\s]?\d{3}[-\s]?\d{4}"
-        r"|0[23489][-\s]?\d{7}"
-        r"|[2-9]\d[-\s]?\d{3}[-\s]?\d{4}"
-        r"|7\d[-\s]?\d{3}[-\s]?\d{4}"
-        r")",
-        text,
-    )
+    patterns = [
+        r"\+\d{1,3}[\s.-]?\d{2,4}[\s.-]?\d{3}[\s.-]?\d{3,4}",
+        r"(?:\b972[-\s]?)?0?5\d[-\s]?\d{3}[-\s]?\d{4}",
+        r"\b0[23489][-\s]?\d{7}\b",
+    ]
+    candidates = []
+    for pattern in patterns:
+        candidates.extend(re.findall(pattern, text))
     phones = []
     for candidate in candidates:
         digits = re.sub(r"\D", "", candidate)
@@ -61,6 +61,8 @@ def find_links(text, extracted_links=None):
     normalized = []
     for value in values:
         value = value.strip().rstrip(".,;")
+        if "|" in value:
+            value = value.split("|", 1)[0].strip()
         if value.lower().startswith("www."):
             value = "https://" + value
         elif re.match(r"^[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?:/.*)?$", value, re.I):
@@ -164,6 +166,10 @@ def build_summary(text, analysis):
             "תחומי ידע: "
             + (", ".join(skills) if skills else "לא זוהו במדויק מיומנויות מתוך הקובץ")
         )
+        if analysis["soft_skills"]:
+            summary.append("מיומנויות רכות: " + ", ".join(analysis["soft_skills"]))
+        if analysis["roles"]:
+            summary.append("תפקידים מזוהים: " + " | ".join(analysis["roles"]))
         if education_lines:
             summary.append("השכלה שהופיעה בקורות החיים: " + " | ".join(education_lines[:4]))
         if experience_lines:
@@ -180,6 +186,10 @@ def build_summary(text, analysis):
         "Areas of knowledge: "
         + (", ".join(skills) if skills else "No skills could be identified reliably")
     )
+    if analysis["soft_skills"]:
+        summary.append("Soft skills: " + ", ".join(analysis["soft_skills"]))
+    if analysis["roles"]:
+        summary.append("Identified roles: " + " | ".join(analysis["roles"]))
     if education_lines:
         summary.append("Education from the CV: " + " | ".join(education_lines[:4]))
     if experience_lines:
@@ -192,12 +202,23 @@ def build_summary(text, analysis):
 def analyze_resume(text, extracted_links=None):
     clean_lines = [line.strip() for line in text.splitlines() if line.strip()]
     language = detect_language(text)
+    technical_skills = find_technical_skills(text)
+    soft_skills = find_soft_skills(text)
     analysis = {
-        "possible_names": clean_lines[:1],
+        "possible_names": [find_name(text, language)],
         "emails": find_emails(text),
         "phones": find_phones(text),
         "urls": find_links(text, extracted_links),
-        "skills": [skill for skill in SKILLS if re.search(rf"(?<![A-Za-z]){re.escape(skill)}(?![A-Za-z])", text, re.I)],
+        "skills": technical_skills,
+        "technical_skills": technical_skills,
+        "soft_skills": soft_skills,
+        "roles": infer_roles(text),
+        "dates": find_dates(text),
+        "dated_education": extract_dated_entries(text, "Education" if language == "en" else "השכלה"),
+        "dated_experience": extract_dated_entries(
+            text,
+            "Professional Experience" if language == "en" else "ניסיון מקצועי",
+        ),
         "languages": [language for language in LANGUAGES if re.search(rf"(?<![A-Za-z]){re.escape(language)}(?![A-Za-z])", text, re.I)],
         "education": find_education(text),
         "experience": find_experience(text),

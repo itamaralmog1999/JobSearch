@@ -117,6 +117,7 @@ def split_resume_sections(text):
             if current_lines:
                 sections.append({"name": current_name, "lines": clean_section_lines(current_lines)})
             current_name = matched_name
+            current_lines = []
             continue
 
         current_lines.append(line)

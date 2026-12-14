@@ -40,14 +40,6 @@
                             לא נמצאו
                         {% endfor %}
                     </dd>
-                    <dt>מיומנויות מזוהות</dt>
-                    <dd>{{ analysis.skills | join(", ") or "לא נמצאו" }}</dd>
-                    <dt>שפות מזוהות</dt>
-                    <dd>{{ analysis.languages | join(", ") or "לא נמצאו" }}</dd>
-                    <dt>השכלה</dt>
-                    <dd>{{ analysis.education | join(" | ") or "לא נמצאה" }}</dd>
-                    <dt>ניסיון/תעסוקה</dt>
-                    <dd>{{ analysis.experience | join(" | ") or "לא נמצא" }}</dd>
                 </dl>
                 {% for section in analysis.sections %}
                     <section class="resume-section">

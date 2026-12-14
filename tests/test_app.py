@@ -61,3 +61,6 @@ def test_resume_sections_are_preserved():
     assert "פרופיל" in names
     assert "השכלה" in names
     assert "ניסיון מקצועי" in names
+    education = next(section for section in analysis["sections"] if section["name"] == "השכלה")
+    assert education["lines"] == ["B.Sc. Computer Science."]
+    assert all("Software engineer." not in line for line in education["lines"])

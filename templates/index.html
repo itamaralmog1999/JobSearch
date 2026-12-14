@@ -86,7 +86,8 @@
                             {% endif %}
                             {% if item.suggested_project %}
                                 <p class="suggestion">
-                                    <b>{{ "פרויקט מומלץ:" if analysis.language == "he" else "Suggested project:" }}</b>
+                                    <b>{{ item.project_title }}</b>
+                                    <br>
                                     {{ item.suggested_project }}
                                 </p>
                             {% endif %}

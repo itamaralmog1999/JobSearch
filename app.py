@@ -86,7 +86,8 @@ def write_analysis(filename, analysis):
                 f"- {item['skill']}: {item['status']}",
                 *[f"  מקור: {source['section']} — {source['text']}" for source in item["evidence"]],
                 *(["  הערה: " + item["warning"]] if item["warning"] else []),
-                *(["  פרויקט מומלץ: " + item["suggested_project"]] if item["suggested_project"] else []),
+                *(["  פרויקט מומלץ: " + item["project_title"]] if item["project_title"] else []),
+                *(["  מה לבנות: " + item["suggested_project"]] if item["suggested_project"] else []),
             ])
             for item in analysis["skill_evidence"]
         ],

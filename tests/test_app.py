@@ -123,3 +123,15 @@ def test_skill_evidence_tracks_source_and_missing_proof():
     assert evidence["Python"]["status"] == "strong"
     assert evidence["Docker"]["status"] == "moderate"
     assert evidence["Docker"]["suggested_project"]
+    assert evidence["Docker"]["project_title"] == "JobSearch Container Deployment"
+
+
+def test_mysql_gets_mysql_specific_project_not_python_fallback():
+    analysis = analyze_resume("""
+    ITAMAR ALMOG
+    Technologies:
+    MySQL
+    """)
+    evidence = {row["skill"]: row for row in analysis["skill_evidence"]}
+    assert evidence["MySQL"]["project_title"] == "Jobs and Skills Database"
+    assert "MySQL" in evidence["MySQL"]["suggested_project"]

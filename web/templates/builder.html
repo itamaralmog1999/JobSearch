@@ -66,8 +66,29 @@
                             <label for="contact-phone">{{ "טלפון" if language == "he" else "Phone" }}</label>
                             <input id="contact-phone" name="contact_phone" value="{{ resume.analysis_json.phones[0] if resume and resume.analysis_json.phones else '' }}">
 
-                            <label for="contact-links">{{ "קישורים" if language == "he" else "Links" }}</label>
-                            <textarea id="contact-links" name="contact_links" rows="2">{{ resume.analysis_json.urls | join('\n') if resume and resume.analysis_json.urls else '' }}</textarea>
+                            <div class="contact-link-selector">
+                                <h3>{{ "קישורים בראש העמוד" if language == "he" else "Header Links" }}</h3>
+                                {% for link in resume.analysis_json.urls if resume and resume.analysis_json.urls %}
+                                    <label class="contact-link-option">
+                                        <input type="checkbox" name="contact_links" value="{{ link }}" checked>
+                                        <span>{{ link }}</span>
+                                    </label>
+                                {% else %}
+                                    <p class="empty-value">
+                                        {{ "לא נמצאו קישורים בקורות החיים." if language == "he" else "No links were found in the CV." }}
+                                    </p>
+                                {% endfor %}
+
+                                <label for="custom-contact-link">
+                                    {{ "הוסף קישור נוסף" if language == "he" else "Add another link" }}
+                                </label>
+                                <input
+                                    id="custom-contact-link"
+                                    type="url"
+                                    name="contact_links"
+                                    placeholder="https://linkedin.com/in/username"
+                                >
+                            </div>
                         </div>
 
                         <div id="page-status" class="page-status">

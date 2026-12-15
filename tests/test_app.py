@@ -15,6 +15,8 @@ from jobsearch.resume.resume_builder import (
 )
 from jobsearch.resume.editable_resume import build_editable_sections
 from jobsearch.resume.pdf_export import split_contact_links
+from io import BytesIO
+from pypdf import PdfReader
 
 
 def test_allowed_file_accepts_supported_extensions():
@@ -387,3 +389,26 @@ def test_contact_links_are_split_into_individual_hyperlinks():
         "https://linkedin.com/in/itamar",
         "https://github.com/itamaralmog",
     ]
+
+
+def test_pdf_export_includes_only_selected_header_links():
+    with app.test_client() as client:
+        response = client.post("/builder/pdf", data={
+            "language": "en",
+            "resume_name": "Itamar Almog",
+            "contact_links": ["https://github.com/itamaralmog"],
+            "section_title_0": "Profile",
+            "section_text_0_0": "Backend developer with Python experience.",
+        })
+        assert response.status_code == 200
+        reader = PdfReader(BytesIO(response.data))
+        annotations = []
+        for page in reader.pages:
+            for annotation in page.get("/Annots") or []:
+                obj = annotation.get_object()
+                action = obj.get("/A")
+                uri = action.get("/URI") if action else None
+                if uri:
+                    annotations.append(str(uri))
+        assert "https://github.com/itamaralmog" in annotations
+        assert not any("linkedin" in link for link in annotations)

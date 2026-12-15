@@ -390,7 +390,11 @@ def parse_builder_form():
     contact = {
         "email": request.form.get("contact_email", "").strip(),
         "phone": request.form.get("contact_phone", "").strip(),
-        "links": request.form.get("contact_links", "").strip(),
+        "links": "\n".join(
+            unique_link
+            for unique_link in request.form.getlist("contact_links")
+            if unique_link.strip()
+        ),
     }
     return language, name, sections, contact
 

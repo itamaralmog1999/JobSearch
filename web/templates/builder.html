@@ -56,10 +56,40 @@
                 <section class="builder-preview">
                     <h2>{{ "תצוגה מקדימה" if language == "he" else "Preview" }}</h2>
                     {% if tailored_content %}
-                        <pre>{{ tailored_content }}</pre>
-                        <a class="download" href="{{ url_for('download', filename=output_filename) }}">
-                            {{ "הורד קובץ" if language == "he" else "Download File" }}
-                        </a>
+                        <label for="resume-name">{{ "שם מלא" if language == "he" else "Full name" }}</label>
+                        <input id="resume-name" name="resume_name" value="{{ resume.name if resume else '' }}">
+
+                        <div id="editable-sections" class="editable-sections">
+                            {% for section in editable_sections %}
+                                <article class="editable-section" data-section-index="{{ loop.index0 }}">
+                                    <input
+                                        class="section-title"
+                                        name="section_title_{{ loop.index0 }}"
+                                        value="{{ section.title }}"
+                                        aria-label="{{ "כותרת סעיף" if language == "he" else "Section title" }}"
+                                    >
+                                    <div class="paragraph-list">
+                                        {% for paragraph in section.paragraphs %}
+                                            <div class="editable-paragraph">
+                                                <textarea
+                                                    name="section_text_{{ loop.parent.index0 }}_{{ loop.index0 }}"
+                                                    rows="3"
+                                                    aria-label="{{ "פסקה" if language == "he" else "Paragraph" }}"
+                                                >{{ paragraph }}</textarea>
+                                                <button type="button" class="remove-paragraph" title="{{ "הסר פסקה" if language == "he" else "Remove paragraph" }}">×</button>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                    <button type="button" class="add-paragraph">
+                                        {{ "+ הוסף פסקה" if language == "he" else "+ Add paragraph" }}
+                                    </button>
+                                </article>
+                            {% endfor %}
+                        </div>
+
+                        <button type="submit" formaction="{{ url_for('builder_pdf') }}" class="download pdf-button">
+                            {{ "צור והורד PDF" if language == "he" else "Create and Download PDF" }}
+                        </button>
                     {% else %}
                         <div class="empty-state">
                             {{ "בחרו מיומנויות ותארו את המשרה לקבלת תצוגה מקדימה." if language == "he" else "Select skills and describe the job to see a preview." }}
@@ -75,5 +105,28 @@
             </div>
         {% endif %}
     </main>
+    <script>
+        document.querySelectorAll(".editable-section").forEach((section) => {
+            section.querySelector(".add-paragraph").addEventListener("click", () => {
+                const list = section.querySelector(".paragraph-list");
+                const sectionIndex = section.dataset.sectionIndex;
+                const paragraphIndex = list.querySelectorAll(".editable-paragraph").length;
+                const wrapper = document.createElement("div");
+                wrapper.className = "editable-paragraph";
+                wrapper.innerHTML = `
+                    <textarea name="section_text_${sectionIndex}_${paragraphIndex}" rows="3"></textarea>
+                    <button type="button" class="remove-paragraph" title="Remove">×</button>
+                `;
+                list.appendChild(wrapper);
+                wrapper.querySelector("textarea").focus();
+            });
+        });
+
+        document.getElementById("editable-sections").addEventListener("click", (event) => {
+            if (event.target.classList.contains("remove-paragraph")) {
+                event.target.closest(".editable-paragraph").remove();
+            }
+        });
+    </script>
 </body>
 </html>

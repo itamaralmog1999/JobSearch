@@ -13,6 +13,7 @@ from jobsearch.resume.resume_builder import (
     calculate_match,
     extract_project_blocks,
 )
+from jobsearch.resume.editable_resume import build_editable_sections
 
 
 def test_allowed_file_accepts_supported_extensions():
@@ -234,3 +235,45 @@ def test_job_match_score_is_calculated_from_selected_skills():
     assert match["score"] == 66.7
     assert match["matched"] == ["python", "fastapi"]
     assert match["missing"] == ["docker"]
+
+
+def test_editable_sections_are_split_for_resume_builder():
+    resume = SimpleNamespace(language="en")
+    version = SimpleNamespace(sections=[
+        SimpleNamespace(
+            section_type="Profile",
+            sort_order=0,
+            title="Profile",
+            content_json=["Backend developer with Python experience."],
+        ),
+        SimpleNamespace(
+            section_type="Professional Experience",
+            sort_order=1,
+            title="Professional Experience",
+            content_json=["Software Developer | Python | 80% automation"],
+        ),
+    ])
+    sections = build_editable_sections(
+        resume,
+        version,
+        [{"name": "Python"}],
+        ["Python"],
+        "Backend Engineer",
+        "Python FastAPI",
+    )
+    assert sections[0]["title"] == "Profile"
+    assert "Python" in sections[0]["paragraphs"][0]
+    assert any(section["title"] == "Professional Experience" for section in sections)
+
+
+def test_pdf_export_route_returns_pdf():
+    with app.test_client() as client:
+        response = client.post("/builder/pdf", data={
+            "language": "en",
+            "resume_name": "Itamar Almog",
+            "section_title_0": "Profile",
+            "section_text_0_0": "Backend developer with Python experience.",
+        })
+        assert response.status_code == 200
+        assert response.mimetype == "application/pdf"
+        assert response.data.startswith(b"%PDF")

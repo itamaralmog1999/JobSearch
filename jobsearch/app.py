@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request, send_from_directory
+from flask import Flask, jsonify, render_template, request, send_file, send_from_directory
 from werkzeug.utils import secure_filename
 from jobsearch.resume.resume_analyzer import analyze_resume
 from jobsearch.resume.resume_extractor import extract_resume
@@ -20,6 +20,8 @@ from jobsearch.resume.resume_builder import (
     get_available_skills,
     save_tailored_resume,
 )
+from jobsearch.resume.editable_resume import build_editable_sections
+from jobsearch.resume.pdf_export import export_resume_pdf
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -240,6 +242,7 @@ def resume_builder():
     tailored_content = None
     output_filename = None
     error = None
+    editable_sections = []
 
     if not resume:
         error = (
@@ -265,6 +268,14 @@ def resume_builder():
             )
             output_path = save_tailored_resume(owner, language, tailored_content)
             output_filename = output_path.name
+            editable_sections = build_editable_sections(
+                resume,
+                version,
+                skills,
+                selected_names,
+                job_title,
+                job_description,
+            )
 
             tailored_version = ResumeVersion(
                 resume_id=resume.id,
@@ -311,6 +322,7 @@ def resume_builder():
         tailored_content=tailored_content,
         output_filename=output_filename,
         error=error,
+        editable_sections=editable_sections,
     )
 
 
@@ -335,6 +347,82 @@ def list_resumes():
         if resume.deleted_at is None
     ]
     return jsonify(items)
+
+
+@app.route("/builder/pdf", methods=["POST"])
+def builder_pdf():
+    language = request.form.get("language", "he")
+    name = request.form.get("resume_name", "").strip()
+    if not name:
+        name = "איתמר אלמוג" if language == "he" else "ITAMAR ALMOG"
+
+    import re
+
+    section_indexes = sorted({
+        int(key.rsplit("_", 1)[1])
+        for key in request.form.keys()
+        if key.startswith("section_title_")
+    })
+    sections = []
+    for index in section_indexes:
+        title = request.form.get(f"section_title_{index}", "").strip()
+        paragraph_indexes = sorted({
+            int(key.rsplit("_", 1)[1])
+            for key in request.form.keys()
+            if key.startswith(f"section_text_{index}_")
+        })
+        paragraphs = [
+            request.form.get(f"section_text_{index}_{paragraph_index}", "").strip()
+            for paragraph_index in paragraph_indexes
+        ]
+        paragraphs = [paragraph for paragraph in paragraphs if paragraph]
+        if title and paragraphs:
+            sections.append({"title": title, "paragraphs": paragraphs})
+
+    if not sections:
+        if language == "he":
+            sections = [{"title": "פרופיל", "paragraphs": ["לא נוצרו פסקאות לעריכה."]}]
+        else:
+            sections = [{"title": "Profile", "paragraphs": ["No editable paragraphs were created."]}]
+
+    output_dir = OUTPUT_DIR
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / (
+        f"tailored_resume_{language}_edited.pdf"
+    )
+    export_resume_pdf(output_path, language, name, sections)
+
+    owner = get_local_owner()
+    resume = (
+        Resume.query.filter_by(owner_id=owner.id, language=language)
+        .filter(Resume.deleted_at.is_(None))
+        .order_by(Resume.updated_at.desc())
+        .first()
+    )
+    if resume:
+        tailored_version = ResumeVersion(
+            resume_id=resume.id,
+            label="Edited PDF: " + name,
+            language=language,
+            content_json={
+                "name": name,
+                "language": language,
+                "sections": sections,
+                "export_format": "pdf",
+            },
+            is_original=False,
+            is_active=True,
+            exported_path=str(output_path),
+        )
+        db.session.add(tailored_version)
+        db.session.commit()
+
+    return send_file(
+        output_path,
+        as_attachment=True,
+        download_name=output_path.name,
+        mimetype="application/pdf",
+    )
 
 
 if __name__ == "__main__":

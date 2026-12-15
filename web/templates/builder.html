@@ -59,15 +59,33 @@
                         <label for="resume-name">{{ "שם מלא" if language == "he" else "Full name" }}</label>
                         <input id="resume-name" name="resume_name" value="{{ resume.name if resume else '' }}">
 
+                        <div class="contact-fields">
+                            <label for="contact-email">{{ "דוא\"ל" if language == "he" else "Email" }}</label>
+                            <input id="contact-email" name="contact_email" value="{{ resume.analysis_json.emails[0] if resume and resume.analysis_json.emails else '' }}">
+
+                            <label for="contact-phone">{{ "טלפון" if language == "he" else "Phone" }}</label>
+                            <input id="contact-phone" name="contact_phone" value="{{ resume.analysis_json.phones[0] if resume and resume.analysis_json.phones else '' }}">
+
+                            <label for="contact-links">{{ "קישורים" if language == "he" else "Links" }}</label>
+                            <input id="contact-links" name="contact_links" value="{{ resume.analysis_json.urls | join(' | ') if resume and resume.analysis_json.urls else '' }}">
+                        </div>
+
+                        <div id="page-status" class="page-status">
+                            {{ "בודק את מספר העמודים…" if language == "he" else "Checking page count…" }}
+                        </div>
+
                         <div id="editable-sections" class="editable-sections">
                             {% for section in editable_sections %}
                                 <article class="editable-section" data-section-index="{{ loop.index0 }}">
-                                    <input
-                                        class="section-title"
-                                        name="section_title_{{ loop.index0 }}"
-                                        value="{{ section.title }}"
-                                        aria-label="{{ "כותרת סעיף" if language == "he" else "Section title" }}"
-                                    >
+                                    <div class="editable-section-heading">
+                                        <input
+                                            class="section-title"
+                                            name="section_title_{{ loop.index0 }}"
+                                            value="{{ section.title }}"
+                                            aria-label="{{ "כותרת סעיף" if language == "he" else "Section title" }}"
+                                        >
+                                        <button type="button" class="remove-section" title="{{ "הסר סעיף" if language == "he" else "Remove section" }}">×</button>
+                                    </div>
                                     <div class="paragraph-list">
                                         {% for paragraph in section.paragraphs %}
                                             <div class="editable-paragraph">
@@ -86,6 +104,10 @@
                                 </article>
                             {% endfor %}
                         </div>
+
+                        <button type="button" id="add-section" class="add-section">
+                            {{ "+ הוסף סעיף" if language == "he" else "+ Add section" }}
+                        </button>
 
                         <button type="submit" formaction="{{ url_for('builder_pdf') }}" class="download pdf-button">
                             {{ "צור והורד PDF" if language == "he" else "Create and Download PDF" }}
@@ -106,7 +128,16 @@
         {% endif %}
     </main>
     <script>
-        document.querySelectorAll(".editable-section").forEach((section) => {
+        const editableSections = document.getElementById("editable-sections");
+        const pageStatus = document.getElementById("page-status");
+        const pdfButton = document.querySelector(".pdf-button");
+        let pageCountTimer;
+
+        function nextSectionIndex() {
+            return editableSections.querySelectorAll(".editable-section").length;
+        }
+
+        function bindAddParagraph(section) {
             section.querySelector(".add-paragraph").addEventListener("click", () => {
                 const list = section.querySelector(".paragraph-list");
                 const sectionIndex = section.dataset.sectionIndex;
@@ -119,14 +150,78 @@
                 `;
                 list.appendChild(wrapper);
                 wrapper.querySelector("textarea").focus();
+                updatePageCount();
             });
-        });
+        }
 
-        document.getElementById("editable-sections").addEventListener("click", (event) => {
+        document.querySelectorAll(".editable-section").forEach(bindAddParagraph);
+
+        function updatePageCount() {
+            if (!editableSections || !pageStatus) return;
+            clearTimeout(pageCountTimer);
+            pageStatus.className = "page-status checking";
+            pageStatus.textContent = "{{ 'בודק את מספר העמודים…' if language == 'he' else 'Checking page count…' }}";
+
+            pageCountTimer = setTimeout(async () => {
+                const form = document.querySelector(".builder-layout");
+                const formData = new FormData(form);
+                try {
+                    const response = await fetch("{{ url_for('builder_page_count') }}", {
+                        method: "POST",
+                        body: formData,
+                    });
+                    const result = await response.json();
+                    pageStatus.className = "page-status " + (result.ok ? "fits" : "overflow");
+                    pageStatus.textContent = `${result.pages} {{ "עמוד" if language == "he" else "page" }} — ${result.message}`;
+                    if (pdfButton) pdfButton.disabled = !result.ok;
+                } catch (error) {
+                    pageStatus.className = "page-status overflow";
+                    pageStatus.textContent = "{{ 'לא ניתן לחשב כרגע את מספר העמודים.' if language == 'he' else 'Could not calculate page count.' }}";
+                    if (pdfButton) pdfButton.disabled = true;
+                }
+            }, 350);
+        }
+
+        editableSections.addEventListener("click", (event) => {
             if (event.target.classList.contains("remove-paragraph")) {
                 event.target.closest(".editable-paragraph").remove();
+                updatePageCount();
+            }
+            if (event.target.classList.contains("remove-section")) {
+                event.target.closest(".editable-section").remove();
+                updatePageCount();
             }
         });
+
+        editableSections.addEventListener("input", updatePageCount);
+        document.querySelectorAll(".contact-fields input, #resume-name").forEach((input) => {
+            input.addEventListener("input", updatePageCount);
+        });
+
+        document.getElementById("add-section").addEventListener("click", () => {
+            const sectionIndex = nextSectionIndex();
+            const article = document.createElement("article");
+            article.className = "editable-section";
+            article.dataset.sectionIndex = String(sectionIndex);
+            article.innerHTML = `
+                <div class="editable-section-heading">
+                    <input class="section-title" name="section_title_${sectionIndex}" value="{{ 'סעיף חדש' if language == 'he' else 'New Section' }}">
+                    <button type="button" class="remove-section" title="Remove">×</button>
+                </div>
+                <div class="paragraph-list">
+                    <div class="editable-paragraph">
+                        <textarea name="section_text_${sectionIndex}_0" rows="3"></textarea>
+                        <button type="button" class="remove-paragraph" title="Remove">×</button>
+                    </div>
+                </div>
+                <button type="button" class="add-paragraph">{{ '+ הוסף פסקה' if language == 'he' else '+ Add paragraph' }}</button>
+            `;
+            editableSections.appendChild(article);
+            bindAddParagraph(article);
+            updatePageCount();
+        });
+
+        updatePageCount();
     </script>
 </body>
 </html>

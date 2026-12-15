@@ -454,3 +454,72 @@ dd {
     background: #0f766e;
     font: inherit;
 }
+
+.contact-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.contact-fields label {
+    margin-top: 4px;
+}
+
+.page-status {
+    margin: 12px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.page-status.checking {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.page-status.fits {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.page-status.overflow {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.editable-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.editable-section-heading .section-title {
+    flex: 1;
+}
+
+.remove-section {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: #991b1b;
+    cursor: pointer;
+}
+
+.add-section {
+    width: auto;
+    margin-top: 10px;
+    border: 1px solid #93c5fd;
+    border-radius: 8px;
+    padding: 8px 12px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    cursor: pointer;
+}
+
+.pdf-button:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}

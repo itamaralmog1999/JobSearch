@@ -9,6 +9,7 @@ from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
+from pypdf import PdfReader
 
 
 def find_font():
@@ -29,7 +30,29 @@ def prepare_text(text, language):
     return text
 
 
-def export_resume_pdf(output_path, language, name, sections):
+def count_pdf_pages(output_path):
+    reader = PdfReader(str(output_path))
+    return len(reader.pages)
+
+
+def wrap_text(pdf, text, font_name, font_size, max_width):
+    lines = []
+    line = ""
+    for word in text.split():
+        candidate = f"{line} {word}".strip()
+        if pdf.stringWidth(candidate, font_name, font_size) <= max_width:
+            line = candidate
+        else:
+            if line:
+                lines.append(line)
+            line = word
+    if line:
+        lines.append(line)
+    return lines
+
+
+def export_resume_pdf(output_path, language, name, sections, contact=None):
+    contact = contact or {}
     font_path = find_font()
     font_name = "ResumeFont"
     if font_path:
@@ -39,69 +62,76 @@ def export_resume_pdf(output_path, language, name, sections):
 
     pdf = canvas.Canvas(str(output_path), pagesize=A4)
     width, height = A4
-    right = width - 18 * mm
-    left = 18 * mm
-    top = height - 18 * mm
+    right = width - 10 * mm
+    left = 10 * mm
+    top = height - 10 * mm
     y = top
+    font_size = 9.5
+    title_size = 11.5
+    line_height = 4.6 * mm
+    section_gap = 2.5 * mm
 
     pdf.setFillColor(HexColor("#0f172a"))
-    pdf.setFont(font_name, 22)
-    pdf.drawRightString(right, y, prepare_text(name, language)) if language == "he" else pdf.drawString(left, y, name)
-    y -= 12 * mm
+    pdf.setFont(font_name, 18)
+    if language == "he":
+        pdf.drawRightString(right, y, prepare_text(name, language))
+    else:
+        pdf.drawString(left, y, name)
+    y -= 8 * mm
+
+    contact_lines = [
+        value for value in (
+            contact.get("email"),
+            contact.get("phone"),
+            contact.get("links"),
+        ) if value
+    ]
+    if contact_lines:
+        pdf.setFillColor(HexColor("#475569"))
+        pdf.setFont(font_name, 8.5)
+        contact_text = " | ".join(contact_lines)
+        for line in wrap_text(pdf, prepare_text(contact_text, language), font_name, 8.5, width - 20 * mm):
+            if language == "he":
+                pdf.drawRightString(right, y, line)
+            else:
+                pdf.drawString(left, y, line)
+            y -= 4 * mm
+    y -= 2 * mm
 
     pdf.setStrokeColor(HexColor("#2563eb"))
     pdf.setLineWidth(1.2)
     pdf.line(left, y, right, y)
-    y -= 10 * mm
+    y -= 6 * mm
 
     for section in sections:
         title = prepare_text(section["title"], language)
-        if y < 35 * mm:
-            pdf.showPage()
-            y = top
-            pdf.setFont(font_name, 22)
-
         pdf.setFillColor(HexColor("#1d4ed8"))
-        pdf.setFont(font_name, 13)
+        pdf.setFont(font_name, title_size)
         if language == "he":
             pdf.drawRightString(right, y, title)
         else:
             pdf.drawString(left, y, title)
-        y -= 7 * mm
+        y -= 6 * mm
 
         pdf.setFillColor(HexColor("#334155"))
-        pdf.setFont(font_name, 10)
+        pdf.setFont(font_name, font_size)
         for paragraph in section["paragraphs"]:
             if not paragraph.strip():
                 continue
             prepared = prepare_text(paragraph.strip(), language)
-            max_width = width - 36 * mm
-            words = prepared.split()
-            lines = []
-            line = ""
-            for word in words:
-                candidate = f"{line} {word}".strip()
-                if pdf.stringWidth(candidate, font_name, 10) <= max_width:
-                    line = candidate
-                else:
-                    if line:
-                        lines.append(line)
-                    line = word
-            if line:
-                lines.append(line)
+            lines = wrap_text(pdf, prepared, font_name, font_size, width - 20 * mm)
 
             for line_text in lines:
                 if y < 18 * mm:
-                    pdf.showPage()
-                    y = top
-                    pdf.setFont(font_name, 10)
+                    pdf.save()
+                    raise ValueError("Resume content exceeds one A4 page")
                 if language == "he":
                     pdf.drawRightString(right, y, line_text)
                 else:
                     pdf.drawString(left, y, line_text)
-                y -= 5 * mm
-            y -= 2 * mm
-        y -= 4 * mm
+                y -= line_height
+            y -= 1 * mm
+        y -= section_gap
 
     pdf.save()
     return output_path

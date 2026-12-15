@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 from flask import Flask, jsonify, render_template, request, send_file, send_from_directory
 from werkzeug.utils import secure_filename
@@ -22,6 +23,7 @@ from jobsearch.resume.resume_builder import (
 )
 from jobsearch.resume.editable_resume import build_editable_sections
 from jobsearch.resume.pdf_export import export_resume_pdf
+from jobsearch.resume.pdf_export import count_pdf_pages
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -349,19 +351,16 @@ def list_resumes():
     return jsonify(items)
 
 
-@app.route("/builder/pdf", methods=["POST"])
-def builder_pdf():
+def parse_builder_form():
     language = request.form.get("language", "he")
     name = request.form.get("resume_name", "").strip()
     if not name:
         name = "איתמר אלמוג" if language == "he" else "ITAMAR ALMOG"
 
-    import re
-
     section_indexes = sorted({
         int(key.rsplit("_", 1)[1])
         for key in request.form.keys()
-        if key.startswith("section_title_")
+        if re.fullmatch(r"section_title_\d+", key)
     })
     sections = []
     for index in section_indexes:
@@ -369,7 +368,7 @@ def builder_pdf():
         paragraph_indexes = sorted({
             int(key.rsplit("_", 1)[1])
             for key in request.form.keys()
-            if key.startswith(f"section_text_{index}_")
+            if re.fullmatch(rf"section_text_{index}_\d+", key)
         })
         paragraphs = [
             request.form.get(f"section_text_{index}_{paragraph_index}", "").strip()
@@ -380,17 +379,69 @@ def builder_pdf():
             sections.append({"title": title, "paragraphs": paragraphs})
 
     if not sections:
-        if language == "he":
-            sections = [{"title": "פרופיל", "paragraphs": ["לא נוצרו פסקאות לעריכה."]}]
-        else:
-            sections = [{"title": "Profile", "paragraphs": ["No editable paragraphs were created."]}]
+        sections = [{
+            "title": "פרופיל" if language == "he" else "Profile",
+            "paragraphs": ["לא נוצרו פסקאות לעריכה." if language == "he" else "No editable paragraphs were created."],
+        }]
 
+    contact = {
+        "email": request.form.get("contact_email", "").strip(),
+        "phone": request.form.get("contact_phone", "").strip(),
+        "links": request.form.get("contact_links", "").strip(),
+    }
+    return language, name, sections, contact
+
+
+@app.route("/builder/page-count", methods=["POST"])
+def builder_page_count():
+    language, name, sections, contact = parse_builder_form()
+    estimate_path = OUTPUT_DIR / "page_estimate.pdf"
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        export_resume_pdf(estimate_path, language, name, sections, contact)
+        pages = count_pdf_pages(estimate_path)
+    except ValueError:
+        pages = 2
+    return jsonify({
+        "ok": pages == 1,
+        "pages": pages,
+        "message": (
+            "The resume fits on one page."
+            if pages == 1 and language == "en"
+            else "הקורות חיים בגודל עמוד אחד."
+            if pages == 1
+            else "The resume exceeds one page."
+            if language == "en"
+            else "הקורות חיים ארוכים מעמוד אחד."
+        ),
+    })
+
+
+@app.route("/builder/pdf", methods=["POST"])
+def builder_pdf():
+    language, name, sections, contact = parse_builder_form()
     output_dir = OUTPUT_DIR
     output_dir.mkdir(parents=True, exist_ok=True)
-    output_path = output_dir / (
-        f"tailored_resume_{language}_edited.pdf"
-    )
-    export_resume_pdf(output_path, language, name, sections)
+    output_path = output_dir / f"tailored_resume_{language}_edited.pdf"
+    estimate_path = output_dir / "page_estimate.pdf"
+    try:
+        export_resume_pdf(estimate_path, language, name, sections, contact)
+        pages = count_pdf_pages(estimate_path)
+    except ValueError:
+        pages = 2
+
+    if pages != 1:
+        return jsonify({
+            "ok": False,
+            "pages": pages,
+            "message": (
+                "The PDF would exceed one page. Shorten or remove paragraphs."
+                if language == "en"
+                else "הקובץ יגלוש לעמוד נוסף. קצרו או הסירו פסקאות."
+            ),
+        }), 422
+
+    export_resume_pdf(output_path, language, name, sections, contact)
 
     owner = get_local_owner()
     resume = (

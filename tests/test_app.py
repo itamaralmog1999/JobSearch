@@ -277,3 +277,42 @@ def test_pdf_export_route_returns_pdf():
         assert response.status_code == 200
         assert response.mimetype == "application/pdf"
         assert response.data.startswith(b"%PDF")
+
+
+def test_page_count_route_reports_one_page_for_short_resume():
+    with app.test_client() as client:
+        response = client.post("/builder/page-count", data={
+            "language": "en",
+            "resume_name": "Itamar Almog",
+            "contact_email": "itamar@example.com",
+            "contact_phone": "058-4071159",
+            "section_title_0": "Profile",
+            "section_text_0_0": "Backend developer with Python and SQL experience.",
+        })
+        assert response.status_code == 200
+        result = response.get_json()
+        assert result["pages"] == 1
+        assert result["ok"] is True
+
+
+def test_page_count_route_rejects_overflow_before_pdf_download():
+    paragraph = "Python backend development experience with measurable results. " * 120
+    with app.test_client() as client:
+        response = client.post("/builder/page-count", data={
+            "language": "en",
+            "resume_name": "Itamar Almog",
+            "section_title_0": "Experience",
+            "section_text_0_0": paragraph,
+        })
+        result = response.get_json()
+        assert response.status_code == 200
+        assert result["pages"] > 1
+        assert result["ok"] is False
+
+        pdf_response = client.post("/builder/pdf", data={
+            "language": "en",
+            "resume_name": "Itamar Almog",
+            "section_title_0": "Experience",
+            "section_text_0_0": paragraph,
+        })
+        assert pdf_response.status_code == 422

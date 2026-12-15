@@ -76,6 +76,7 @@
 
                         <div id="editable-sections" class="editable-sections">
                             {% for section in editable_sections %}
+                                {% set section_index = loop.index0 %}
                                 <article class="editable-section" data-section-index="{{ loop.index0 }}">
                                     <div class="editable-section-heading">
                                         <input
@@ -90,7 +91,7 @@
                                         {% for paragraph in section.paragraphs %}
                                             <div class="editable-paragraph">
                                                 <textarea
-                                                    name="section_text_{{ loop.parent.index0 }}_{{ loop.index0 }}"
+                                                    name="section_text_{{ section_index }}_{{ loop.index0 }}"
                                                     rows="3"
                                                     aria-label="{{ "פסקה" if language == "he" else "Paragraph" }}"
                                                 >{{ paragraph }}</textarea>

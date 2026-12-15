@@ -118,6 +118,19 @@ def test_builder_route_and_language():
         assert "בונה קורות חיים" in hebrew.text
 
 
+def test_builder_post_creates_editable_sections_without_template_error():
+    with app.test_client() as client:
+        response = client.post("/builder", data={
+            "language": "en",
+            "skills": ["Python", "FastAPI"],
+            "job_title": "Backend Engineer",
+            "job_description": "Python FastAPI REST API SQL",
+        })
+        assert response.status_code == 200
+        assert "editable-sections" in response.text
+        assert "section_title_" in response.text
+
+
 def test_technical_soft_skill_dates_and_name_extraction():
     text = """
     Itamar Almog

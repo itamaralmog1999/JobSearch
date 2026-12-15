@@ -14,6 +14,7 @@ from jobsearch.resume.resume_builder import (
     extract_project_blocks,
 )
 from jobsearch.resume.editable_resume import build_editable_sections
+from jobsearch.resume.pdf_export import split_contact_links
 
 
 def test_allowed_file_accepts_supported_extensions():
@@ -329,3 +330,60 @@ def test_page_count_route_rejects_overflow_before_pdf_download():
             "section_text_0_0": paragraph,
         })
         assert pdf_response.status_code == 422
+
+
+def test_editable_sections_do_not_invent_placeholder_project_or_experience():
+    resume = SimpleNamespace(language="en")
+    version = SimpleNamespace(sections=[
+        SimpleNamespace(
+            section_type="Profile",
+            sort_order=0,
+            title="Profile",
+            content_json=["Backend developer with real Python experience."],
+        ),
+    ])
+    sections = build_editable_sections(
+        resume,
+        version,
+        [{"name": "Docker"}],
+        ["Docker"],
+        "Backend Engineer",
+        "Docker",
+    )
+    experience = next((section for section in sections if section["title"] == "Professional Experience"), None)
+    projects = next((section for section in sections if section["title"] == "Personal Projects"), None)
+    assert experience is None
+    assert projects is None
+
+
+def test_profile_does_not_add_target_role_as_made_up_summary():
+    resume = SimpleNamespace(language="en")
+    version = SimpleNamespace(sections=[
+        SimpleNamespace(
+            section_type="Profile",
+            sort_order=0,
+            title="Profile",
+            content_json=["Backend developer with SQL and Python experience."],
+        ),
+    ])
+    sections = build_editable_sections(
+        resume,
+        version,
+        [{"name": "Python"}],
+        ["Python"],
+        "Backend Engineer",
+        "Python",
+    )
+    assert "Target role" not in sections[0]["paragraphs"][0]
+    assert "Backend developer" in sections[0]["paragraphs"][0]
+
+
+def test_contact_links_are_split_into_individual_hyperlinks():
+    links = split_contact_links(
+        "https://linkedin.com/in/itamar | https://github.com/itamaralmog\n"
+        "https://github.com/itamaralmog"
+    )
+    assert links == [
+        "https://linkedin.com/in/itamar",
+        "https://github.com/itamaralmog",
+    ]

@@ -22,8 +22,11 @@ from jobsearch.resume.resume_builder import (
     save_tailored_resume,
 )
 from jobsearch.resume.editable_resume import build_editable_sections
-from jobsearch.resume.pdf_export import export_resume_pdf
-from jobsearch.resume.pdf_export import count_pdf_pages
+from jobsearch.resume.pdf_export import (
+    count_pdf_pages,
+    estimate_pdf_pages,
+    export_resume_pdf,
+)
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -395,13 +398,7 @@ def parse_builder_form():
 @app.route("/builder/page-count", methods=["POST"])
 def builder_page_count():
     language, name, sections, contact = parse_builder_form()
-    estimate_path = OUTPUT_DIR / "page_estimate.pdf"
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    try:
-        export_resume_pdf(estimate_path, language, name, sections, contact)
-        pages = count_pdf_pages(estimate_path)
-    except ValueError:
-        pages = 2
+    pages = estimate_pdf_pages(language, name, sections, contact)
     return jsonify({
         "ok": pages == 1,
         "pages": pages,
@@ -424,11 +421,7 @@ def builder_pdf():
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / f"tailored_resume_{language}_edited.pdf"
     estimate_path = output_dir / "page_estimate.pdf"
-    try:
-        export_resume_pdf(estimate_path, language, name, sections, contact)
-        pages = count_pdf_pages(estimate_path)
-    except ValueError:
-        pages = 2
+    pages = estimate_pdf_pages(language, name, sections, contact)
 
     if pages != 1:
         return jsonify({

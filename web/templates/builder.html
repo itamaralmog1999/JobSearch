@@ -67,7 +67,7 @@
                             <input id="contact-phone" name="contact_phone" value="{{ resume.analysis_json.phones[0] if resume and resume.analysis_json.phones else '' }}">
 
                             <label for="contact-links">{{ "קישורים" if language == "he" else "Links" }}</label>
-                            <input id="contact-links" name="contact_links" value="{{ resume.analysis_json.urls | join(' | ') if resume and resume.analysis_json.urls else '' }}">
+                            <textarea id="contact-links" name="contact_links" rows="2">{{ resume.analysis_json.urls | join('\n') if resume and resume.analysis_json.urls else '' }}</textarea>
                         </div>
 
                         <div id="page-status" class="page-status">
@@ -195,7 +195,7 @@
         });
 
         editableSections.addEventListener("input", updatePageCount);
-        document.querySelectorAll(".contact-fields input, #resume-name").forEach((input) => {
+        document.querySelectorAll(".contact-fields input, .contact-fields textarea, #resume-name").forEach((input) => {
             input.addEventListener("input", updatePageCount);
         });
 
